@@ -27,7 +27,7 @@ components:
         type: string
         format: uuid
   schemas:            
-    webapp:
+    Webapp:
       type: object
       required:
         - apiVersion
@@ -46,7 +46,7 @@ components:
           properties:
             name: 
               type: string
-            lables:
+            labels:
               type: object
               propertyNames:
                 pattern: '^[A-Za-z][A-Za-z0-9_./-]*$'

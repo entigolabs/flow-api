@@ -1,0 +1,79 @@
+openapi: 3.1.0
+info:
+  title: Entigo Flow Web Accesses
+  version: v1alpha1
+paths:
+  /web-accesses:
+    get:
+      summary: Get a list of web accesses
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAccesses'
+    post:
+      summary: Create a new web access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebAccess'
+      responses:
+        '200':
+          description: OK
+  /web-accesses/{id}:
+    put:
+      summary: Update a web access
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebAccess'
+      responses:
+        '200':
+          description: OK
+components:
+  parameters:
+    id:
+      name: id
+      in: path
+      description: Web Access ID
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    WebAccesses:
+      type: array
+      items:
+        $ref: '#/components/schemas/WebAccess'
+    WebAccess:
+      type: object
+      properties:
+        id:
+          type: string
+        domain:
+          type: array
+          required: true
+          items:
+            type: string
+        paths:
+          type: array
+          items:
+            type: object
+            path:
+              type: string
+              required: true
+            target:
+              type: string
+              required: true
+            pathType:
+              name: type
+              type: string
+              required: true
+            targetPath:
+              type: string
