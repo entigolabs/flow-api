@@ -57,8 +57,10 @@ components:
         id:
           type: string
         domain:
-          type: array
+          type: string
           required: true
+        aliases:
+          type: array
           items:
             type: string
         paths:

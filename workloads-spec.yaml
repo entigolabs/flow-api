@@ -217,7 +217,7 @@ components:
           max: 65535
         protocol:
           type: string
-          enum: [ 'TCP', 'SCTP', 'UDP' ]
+          enum: [ 'TCP', 'SCTP', 'UDP', 'GRPC' ]
           default: 'TCP'
     Environment:
       type: object
@@ -307,10 +307,16 @@ components:
                         properties:
                           type:
                             type: string
-                            enum: [ 'Utilization' ]
+                            enum: [ 'Utilization', 'Value', 'AverageValue' ]
                           oneOf:
                             averageUtilization:
                               type: integer
                               format: int32
                               min: 30
                               max: 100
+                            value:
+                              type: integer
+                              format: int32
+                            averageValue:
+                              type: integer
+                              format: int32

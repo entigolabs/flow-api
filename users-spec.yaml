@@ -37,6 +37,15 @@ paths:
         '200':
           description: OK
   /users/billing:
+    get:
+      summary: Get current billing details
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentDetails'
     post:
       summary: Add new payment details
       requestBody:
@@ -140,7 +149,7 @@ components:
     PaymentDetails:
       type: object
       properties:
-        card number:
+        cardNumber:
           type: string
           required: true
         name:
