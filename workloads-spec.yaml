@@ -19,7 +19,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Webapp'
+              $ref: '#/components/schemas/Workload'
       responses:
         '200':
           description: OK
@@ -32,7 +32,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Webapp'
+              $ref: '#/components/schemas/Workload'
       responses:
         '200':
           description: OK
@@ -50,7 +50,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Webapp'
+                $ref: '#/components/schemas/Workload'
   /workloads/{name}/details:
     get:
       summary: Get workload info and status
@@ -131,32 +131,16 @@ components:
             type: string
           status:
             $ref: '#/components/schemas/Status'
-    Webapp:
+    PodTemplate:
       type: object
-      required:
-        - apiVersion
-        - kind
-        - metadata
-        - spec
       properties:
-        apiVersion:
-          type: string
-        kind:
-          type: string
-        metadata:
-          type: object
-          required:
-            - name
-          properties:
-            name:
-              type: string
-            labels:
-              type: object
-              propertyNames:
-                pattern: '^[A-Za-z][A-Za-z0-9_./-]*$'
         spec:
           type: object
           properties:
+            restartPolicy:
+              type: string
+              enum: [ 'Always', 'OnFailure', 'Never' ]
+              default: 'Always'
             containers:
               type: array
               items:
@@ -203,8 +187,57 @@ components:
                   startupProbe:
                     description: The kubelet uses startup probes to know when a container application has started.
                     $ref: '#/components/schemas/Probe'
-            horizontalScaling:
-              $ref: '#/components/schemas/HorizontalScaling'
+    WebappSpec:
+      type: object
+      properties:
+        horizontalScaling:
+          $ref: '#/components/schemas/HorizontalScaling'
+        template:
+          $ref: '#/components/schemas/PodTemplate'
+    CronJobSpec:
+      type: object
+      properties:
+        schedule:
+          type: string
+        concurrencyPolicy:
+          type: string
+          enum: [ 'Allow', 'Forbid', 'Replace' ]
+          default: 'Allow'
+        jobTemplate:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                template:
+                  $ref: '#/components/schemas/PodTemplate'
+    Workload:
+      type: object
+      required:
+        - apiVersion
+        - kind
+        - metadata
+        - spec
+      properties:
+        apiVersion:
+          type: string
+        kind:
+          type: string
+        metadata:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+            labels:
+              type: object
+              propertyNames:
+                pattern: '^[A-Za-z][A-Za-z0-9_./-]*$'
+        spec:
+          oneOf:
+            - $ref: '#/components/schemas/WebappSpec'
+            - $ref: '#/components/schemas/CronJobSpec'
     Service:
       type: object
       properties:
