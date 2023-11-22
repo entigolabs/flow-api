@@ -145,7 +145,6 @@ components:
               type: array
               items:
                 type: object
-                additionalProperties: false
                 properties:
                   name:
                     type: string
@@ -159,7 +158,6 @@ components:
                     type: string
                   resources:
                     type: object
-                    additionalProperties: false
                     properties:
                       limits:
                         type: object
@@ -322,21 +320,18 @@ components:
               type: array
               items:
                 type: object
-                additionalProperties: false
                 properties:
                   type:
                     type: string
                     enum: [ 'Resource' ]
                   resource:
                     type: object
-                    additionalProperties: false
                     properties:
                       name:
                         type: string
                         enum: [ 'cpu', 'memory' ]
                       target:
                         type: object
-                        additionalProperties: false
                         properties:
                           type:
                             type: string

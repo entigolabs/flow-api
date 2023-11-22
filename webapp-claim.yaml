@@ -1,0 +1,50 @@
+apiVersion: flow.entigo.io/v1alpha1
+kind: CompositeWebapp
+metadata:
+  labels:
+    io.entigo/service-name: sample-microservice
+    io.entigo/cost-center: e-commerce
+  name: me-claim
+  namespace: test
+spec:
+  horizontalScaling:
+    auto:
+      maxReplicas: 1
+      metrics:
+        - resource:
+            name: cpu
+            target:
+              averageUtilization: 1
+              type: Utilization
+          type: Resource
+      minReplicas: 1
+    replicas: 1
+  template:
+    spec:
+      containers:
+        - environment:
+            - name: NEW_ENV
+              protected: false
+              value: ENV_VALUE
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            path: /
+            periodSeconds: 10
+            port: http-tcp-80
+            successThreshold: 1
+            terminationGracePeriodSeconds: 30
+            timeoutSeconds: 1
+          name: string
+          registry: docker.io
+          repository: nginx
+          tag: latest
+          resources:
+            limits:
+              cpu: 100
+              ram: 128
+          services:
+            - name: http-tcp-80
+              port: 80
+              protocol: "TCP"
+      restartPolicy: "Always"

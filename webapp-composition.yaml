@@ -1,0 +1,48 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: compositewebapps.flow.entigo.io
+spec:
+  compositeTypeRef:
+    apiVersion: flow.entigo.io/v1alpha1
+    kind: CompositeWebapp
+  patchSets:
+    - name: metadata-patches
+      patches:
+        - fromFieldPath: metadata.name
+          toFieldPath: metadata.name
+          transforms:
+            - type: string
+              string:
+                fmt: "%s-deployment"
+        - fromFieldPath: metadata.name
+          toFieldPath: spec.selector.matchLabels.app
+        - fromFieldPath: metadata.name
+          toFieldPath: spec.template.metadata.labels.app
+        - fromFieldPath: metadata.namespace
+          toFieldPath: "metadata.namespace"
+  resources:
+  - name: deployment
+    base:
+      apiVersion: apps/v1
+      kind: Deployment
+      spec:
+        replicas: 1
+        template:
+          spec:
+            containers:
+              - image: nginx:latest
+                env: []
+    patches:
+      - type: PatchSet
+        patchSetName: metadata-patches
+      - fromFieldPath: "spec.parameters.image"
+        toFieldPath: "spec.template.spec.containers[0].image"
+      - fromFieldPath: "spec.parameters.replicas"
+        toFieldPath: "spec.replicas"
+      - fromFieldPath: "spec.parameters.env"
+        toFieldPath: "spec.template.spec.containers[0].env"
+    readinessChecks:
+      - type: MatchString
+        matchString: "True"
+        fieldPath: "status.conditions[0].status"
