@@ -127,11 +127,9 @@ spec:
                                     type: object
                                     properties:
                                       cpu:
-                                        type: number
-                                        format: double
+                                        type: string
                                       ram:
-                                        type: number
-                                        format: double
+                                        type: string
                               services:
                                 type: array
                                 items:

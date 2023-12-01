@@ -25,6 +25,9 @@ spec:
             - name: NEW_ENV
               protected: false
               value: ENV_VALUE
+            - name: NEW_SECRET
+              protected: true
+              value: SECRET_VALUE
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 0
@@ -34,16 +37,19 @@ spec:
             successThreshold: 1
             terminationGracePeriodSeconds: 30
             timeoutSeconds: 1
-          name: string
+          name: nginx
           registry: docker.io
           repository: nginx
           tag: latest
           resources:
             limits:
-              cpu: 100
-              ram: 128
+              cpu: 250m
+              ram: 128Mi
           services:
             - name: http-tcp-80
               port: 80
+              protocol: "TCP"
+            - name: http-tcp-443
+              port: 443
               protocol: "TCP"
       restartPolicy: "Always"

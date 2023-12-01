@@ -14,9 +14,7 @@ spec:
           transforms:
             - type: string
               string:
-                fmt: "%s-deployment"
-        - fromFieldPath: metadata.name
-          toFieldPath: spec.selector.matchLabels.app
+                fmt: "%s-webapp"
         - fromFieldPath: metadata.name
           toFieldPath: spec.template.metadata.labels.app
         - fromFieldPath: metadata.labels[crossplane.io/claim-namespace]
@@ -36,7 +34,24 @@ spec:
     patches:
       - type: PatchSet
         patchSetName: metadata-patches
+      - fromFieldPath: metadata.name
+        toFieldPath: spec.selector.matchLabels.app
     readinessChecks:
       - type: MatchString
         matchString: "True"
         fieldPath: "status.conditions[0].status"
+  - name: service
+    base:
+      apiVersion: v1
+      kind: Service
+      spec:
+        selector:
+          app: example
+        ports: []
+    patches:
+      - type: PatchSet
+        patchSetName: metadata-patches
+      - fromFieldPath: metadata.name
+        toFieldPath: spec.selector.app
+      - fromFieldPath: spec.template.spec.containers[0].services
+        toFieldPath: spec.ports
