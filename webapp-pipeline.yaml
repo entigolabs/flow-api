@@ -119,15 +119,15 @@ spec:
                                   memory: {{ .resources.limits.ram }}
                               {{ end }}
                             {{ end }}
-    - step: service
-      functionRef:
-        name: function-go-templating
-      input:
-        apiVersion: gotemplating.fn.crossplane.io/v1beta1
-        kind: GoTemplate
-        source: Inline
-        inline:
-          template: |
+            ---
+            {{ $hasServices := false }}
+            {{ range .observed.composite.resource.spec.containers }}
+              {{ if .services }}
+                {{ $hasServices = true }}
+                {{ break }}
+              {{ end }}
+            {{ end }}
+            {{ if $hasServices }}
             apiVersion: kubernetes.crossplane.io/v1alpha1
             kind: Object
             metadata:
@@ -142,11 +142,11 @@ spec:
                   apiVersion: v1
                   kind: Service
                   metadata:
-                    name: {{ index .observed.composite.resource.metadata.labels "crossplane.io/claim-name" }}
-                    namespace: {{ index .observed.composite.resource.metadata.labels "crossplane.io/claim-namespace" }}
+                    name: {{ $name }}
+                    namespace: {{ $namespace }}
                   spec:
                     selector:
-                      app: {{ index .observed.composite.resource.metadata.labels "crossplane.io/claim-name" }}
+                      app: {{ $name }}
                     ports:
                     {{ range .observed.composite.resource.spec.containers }}
                     {{ range .services }}
@@ -161,6 +161,7 @@ spec:
                       port: 80
                       targetPort: 80
                     {{ end }}
+            {{ end }}
     - step: automatically-detect-ready-composed-resources
       functionRef:
         name: function-auto-ready

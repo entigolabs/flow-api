@@ -10,6 +10,9 @@ spec:
   restartPolicy: "Always"
   containers:
     - environment:
+        - name: NEW_ENV
+          protected: false
+          value: ENV_VALUE
         - name: NEW_SECRET
           protected: true
           value: SECRET_VALUE
