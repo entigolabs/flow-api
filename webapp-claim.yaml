@@ -6,50 +6,34 @@ metadata:
 spec:
   compositionRef:
     name: compositewebapps.flow.entigo.io
-  horizontalScaling:
-    auto:
-      maxReplicas: 1
-      metrics:
-        - resource:
-            name: cpu
-            target:
-              averageUtilization: 1
-              type: Utilization
-          type: Resource
-      minReplicas: 1
-    replicas: 1
-  template:
-    spec:
-      containers:
-        - environment:
-            - name: NEW_ENV
-              protected: false
-              value: ENV_VALUE
-            - name: NEW_SECRET
-              protected: true
-              value: SECRET_VALUE
-          livenessProbe:
-            failureThreshold: 3
-            initialDelaySeconds: 0
-            path: /
-            periodSeconds: 10
-            port: http-tcp-80
-            successThreshold: 1
-            terminationGracePeriodSeconds: 30
-            timeoutSeconds: 1
-          name: nginx
-          registry: docker.io
-          repository: nginx
-          tag: latest
-          resources:
-            limits:
-              cpu: 250m
-              ram: 128Mi
-          services:
-            - name: http-tcp-80
-              port: 80
-              protocol: "TCP"
-            - name: http-tcp-443
-              port: 443
-              protocol: "TCP"
-      restartPolicy: "Always"
+  replicas: 1
+  restartPolicy: "Always"
+  containers:
+    - environment:
+        - name: NEW_SECRET
+          protected: true
+          value: SECRET_VALUE
+      livenessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 0
+        path: /
+        periodSeconds: 10
+        port: http-tcp-80
+        successThreshold: 1
+        terminationGracePeriodSeconds: 30
+        timeoutSeconds: 1
+      name: nginx
+      registry: docker.io
+      repository: nginx
+      tag: latest
+      resources:
+        limits:
+          cpu: 250m
+          ram: 128Mi
+      services:
+        - name: http-tcp-80
+          port: 80
+          protocol: "TCP"
+        - name: http-tcp-443
+          port: 443
+          protocol: "TCP"

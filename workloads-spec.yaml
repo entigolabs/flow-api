@@ -131,12 +131,17 @@ components:
             type: string
           status:
             $ref: '#/components/schemas/Status'
-    PodTemplate:
+    PodSpec:
       type: object
       properties:
         spec:
           type: object
           properties:
+            replicas:
+              type: integer
+              format: int32
+              default: 1
+              min: 1
             restartPolicy:
               type: string
               enum: [ 'Always', 'OnFailure', 'Never' ]
@@ -185,30 +190,17 @@ components:
                   startupProbe:
                     description: The kubelet uses startup probes to know when a container application has started.
                     $ref: '#/components/schemas/Probe'
-    WebappSpec:
-      type: object
-      properties:
-        horizontalScaling:
-          $ref: '#/components/schemas/HorizontalScaling'
-        template:
-          $ref: '#/components/schemas/PodTemplate'
     CronJobSpec:
-      type: object
-      properties:
-        schedule:
-          type: string
-        concurrencyPolicy:
-          type: string
-          enum: [ 'Allow', 'Forbid', 'Replace' ]
-          default: 'Allow'
-        jobTemplate:
-          type: object
+      allOf:
+        - $ref: '#/components/schemas/PodSpec'
+        - type: object
           properties:
-            spec:
-              type: object
-              properties:
-                template:
-                  $ref: '#/components/schemas/PodTemplate'
+            schedule:
+              type: string
+            concurrencyPolicy:
+              type: string
+              enum: [ 'Allow', 'Forbid', 'Replace' ]
+              default: 'Allow'
     Workload:
       type: object
       required:
@@ -237,7 +229,7 @@ components:
                 pattern: '^[A-Za-z][A-Za-z0-9_./-]*$'
         spec:
           oneOf:
-            - $ref: '#/components/schemas/WebappSpec'
+            - $ref: '#/components/schemas/PodSpec'
             - $ref: '#/components/schemas/CronJobSpec'
     Service:
       type: object

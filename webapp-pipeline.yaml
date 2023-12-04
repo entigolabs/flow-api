@@ -17,52 +17,108 @@ spec:
         source: Inline
         inline:
           template: |
+            {{ $name := index .observed.composite.resource.metadata.labels "crossplane.io/claim-name" }}
+            {{ $namespace := index .observed.composite.resource.metadata.labels "crossplane.io/claim-namespace" }}
+            {{ range .observed.composite.resource.spec.containers }}
+              {{ if .environment }}
+                {{ $hasSecret := false }}
+                {{ range .environment }}
+                  {{ if .protected }}
+                    {{ $hasSecret = true }}
+                    {{ break }}
+                  {{ end }}
+                {{ end }}
+                {{ if $hasSecret }}
             apiVersion: kubernetes.crossplane.io/v1alpha1
             kind: Object
             metadata:
-              name: {{ .observed.composite.resource.metadata.name }}-deployment
+              name: {{ $name }}-{{ .name }}-secret
               annotations:
-                gotemplating.fn.crossplane.io/composition-resource-name: {{ .observed.composite.resource.metadata.name }}-deployment
+                gotemplating.fn.crossplane.io/composition-resource-name: {{ $name }}-{{ .name }}-secret
             spec:
-              forProvider:
-                manifest:
-                  apiVersion: apps/v1
-                  kind: Deployment
-                  metadata:
-                    name: {{ .observed.composite.resource.metadata.name }}
-                    namespace: {{ index .observed.composite.resource.metadata.labels "crossplane.io/claim-namespace" }}
-                  spec:
-                    replicas: {{ .observed.composite.resource.spec.horizontalScaling.replicas }}
-                    selector:
-                      matchLabels:
-                        app: {{ .observed.composite.resource.metadata.name }}
-                    template:
-                      metadata:
-                        labels:
-                          app: {{ .observed.composite.resource.metadata.name }}
-                      spec:
-                        containers:
-                          {{ range .observed.composite.resource.spec.template.spec.containers }}
-                          - image: {{ .repository }}:{{ .tag }}
-                            name: {{ .name }}
-                            {{ if .environment }}
-                            env:
-                              {{ range .environment }}
-                               {{ if not .protected }}
-                                - name: {{ .name }}
-                                  value: {{ .value }}
-                                {{ end }}
-                              {{ end }}
-                            {{ end }}
-                            {{ if .resources }}
-                            resources:
-                              limits:
-                                cpu: {{ .resources.limits.cpu }}
-                                memory: {{ .resources.limits.ram }}
-                            {{ end }}
-                          {{ end }}
               providerConfigRef:
                 name: k8s-provider
+              forProvider:
+                manifest:
+                  apiVersion: v1
+                  kind: Secret
+                  metadata:
+                    name: {{ $name }}-{{ .name }}
+                    namespace: {{ $namespace }}
+                  type: Opaque
+                  data:
+                    {{ range .environment }}
+                      {{ if .protected }}
+                    {{ .name }}: {{ .value | b64enc }}
+                      {{ end }}
+                    {{ end }}
+            ---
+                {{ end }}
+              {{ end }}
+            {{ end }}
+            apiVersion: kubernetes.crossplane.io/v1alpha1
+            kind: Object
+            metadata:
+              name: {{ $name }}-deployment
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: {{ $name }}-deployment
+            spec:
+              providerConfigRef:
+                name: k8s-provider
+              forProvider:
+                manifest:
+                    apiVersion: apps/v1
+                    kind: Deployment
+                    metadata:
+                      name: {{ $name }}
+                      namespace: {{ $namespace }}
+                    spec:
+                      replicas: {{ .observed.composite.resource.spec.replicas }}
+                      selector:
+                        matchLabels:
+                          app: {{ $name }}
+                      template:
+                        metadata:
+                          labels:
+                            app: {{ $name }}
+                        spec:
+                          containers:
+                            {{ range .observed.composite.resource.spec.containers }}
+                            - image: {{ .repository }}:{{ .tag }}
+                              name: {{ .name }}
+                              {{ if .environment }}
+                                {{ $hasEnv := false }}
+                                {{ $hasSecret := false }}
+                                {{ range .environment }}
+                                   {{ if not .protected }}
+                                    {{ $hasEnv = true }}
+                                   {{ end }}
+                                   {{ if .protected }}
+                                    {{ $hasSecret = true }}
+                                   {{ end }}
+                                {{ end }}
+                                {{ if $hasEnv }}
+                              env:
+                                  {{ range .environment }}
+                                   {{ if not .protected }}
+                                    - name: {{ .name }}
+                                      value: {{ .value }}
+                                    {{ end }}
+                                  {{ end }}
+                                {{ end }}
+                                {{ if $hasSecret }}
+                              envFrom:
+                                - secretRef:
+                                    name: {{ $name }}-{{ .name }}
+                                {{ end }}
+                              {{ end }}
+                              {{ if .resources }}
+                              resources:
+                                limits:
+                                  cpu: {{ .resources.limits.cpu }}
+                                  memory: {{ .resources.limits.ram }}
+                              {{ end }}
+                            {{ end }}
     - step: service
       functionRef:
         name: function-go-templating
@@ -79,20 +135,20 @@ spec:
               annotations:
                 gotemplating.fn.crossplane.io/composition-resource-name: {{ .observed.composite.resource.metadata.name }}-service
             spec:
+              providerConfigRef:
+                name: k8s-provider
               forProvider:
                 manifest:
                   apiVersion: v1
                   kind: Service
                   metadata:
-                    name: {{ .observed.composite.resource.metadata.name }}
+                    name: {{ index .observed.composite.resource.metadata.labels "crossplane.io/claim-name" }}
                     namespace: {{ index .observed.composite.resource.metadata.labels "crossplane.io/claim-namespace" }}
-                    annotations:
-                      gotemplating.fn.crossplane.io/composition-resource-name: {{ .observed.composite.resource.metadata.name }}
                   spec:
                     selector:
-                      app: {{ .observed.composite.resource.metadata.name }}
+                      app: {{ index .observed.composite.resource.metadata.labels "crossplane.io/claim-name" }}
                     ports:
-                    {{ range .observed.composite.resource.spec.template.spec.containers }}
+                    {{ range .observed.composite.resource.spec.containers }}
                     {{ range .services }}
                     - name: {{ .name }}
                       protocol: {{ .protocol }}
@@ -105,8 +161,6 @@ spec:
                       port: 80
                       targetPort: 80
                     {{ end }}
-              providerConfigRef:
-                name: k8s-provider
     - step: automatically-detect-ready-composed-resources
       functionRef:
         name: function-auto-ready
