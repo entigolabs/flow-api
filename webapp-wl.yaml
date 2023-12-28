@@ -2,7 +2,7 @@ apiVersion: flow.entigo.io/v1alpha1
 kind: Webapp
 metadata: 
   name: stardust
-  lables:
+  labels:
     io.entigo/service-name: sample-microservice
     io.entigo/cost-center: e-commerce 
 spec:           

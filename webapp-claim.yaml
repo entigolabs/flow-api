@@ -1,0 +1,42 @@
+apiVersion: flow.entigo.io/v1alpha1
+kind: WebApp
+metadata:
+  name: me-claim
+  namespace: test
+spec:
+  compositionRef:
+    name: compositewebapps.flow.entigo.io
+  replicas: 1
+  restartPolicy: "Always"
+  containers:
+    - environment:
+        - name: NEW_ENV
+          secret: false
+          value: ENV_VALUE
+        - name: NEW_SECRET
+          secret: true
+          value: SECRET_VALUE
+      livenessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 0
+        path: /
+        periodSeconds: 10
+        port: http-tcp-80
+        successThreshold: 1
+        terminationGracePeriodSeconds: 30
+        timeoutSeconds: 1
+      name: nginx
+      registry: docker.io
+      repository: nginx
+      tag: latest
+      resources:
+        limits:
+          cpu: 250m
+          ram: 128Mi
+      services:
+        - name: http-tcp-80
+          port: 80
+          protocol: "TCP"
+        - name: http-tcp-443
+          port: 443
+          protocol: "TCP"
