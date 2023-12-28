@@ -6,52 +6,172 @@ spec:
   compositeTypeRef:
     apiVersion: flow.entigo.io/v1alpha1
     kind: CompositeWebapp
-  patchSets:
-    - name: metadata-patches
-      patches:
-        - fromFieldPath: metadata.name
-          toFieldPath: metadata.name
-          transforms:
-            - type: string
-              string:
-                fmt: "%s-webapp"
-        - fromFieldPath: metadata.name
-          toFieldPath: spec.template.metadata.labels.app
-        - fromFieldPath: metadata.labels[crossplane.io/claim-namespace]
-          toFieldPath: "metadata.namespace"
-  resources:
-  - name: deployment
-    base:
-      apiVersion: apps/v1
-      kind: Deployment
-      spec:
-        replicas: 1
-        template:
-          spec:
-            containers:
-              - image: nginx:latest
-                name: nginx
-    patches:
-      - type: PatchSet
-        patchSetName: metadata-patches
-      - fromFieldPath: metadata.name
-        toFieldPath: spec.selector.matchLabels.app
-    readinessChecks:
-      - type: MatchString
-        matchString: "True"
-        fieldPath: "status.conditions[0].status"
-  - name: service
-    base:
-      apiVersion: v1
-      kind: Service
-      spec:
-        selector:
-          app: example
-        ports: []
-    patches:
-      - type: PatchSet
-        patchSetName: metadata-patches
-      - fromFieldPath: metadata.name
-        toFieldPath: spec.selector.app
-      - fromFieldPath: spec.template.spec.containers[0].services
-        toFieldPath: spec.ports
+  mode: Pipeline
+  pipeline:
+    - step: deployment
+      functionRef:
+        name: function-go-templating
+      input:
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{ $name := index .observed.composite.resource.metadata.labels "crossplane.io/claim-name" }}
+            {{ $namespace := index .observed.composite.resource.metadata.labels "crossplane.io/claim-namespace" }}
+            {{ range .observed.composite.resource.spec.containers }}
+              {{ if .environment }}
+                {{ $hasSecret := false }}
+                {{ range .environment }}
+                  {{ if .secret }}
+                    {{ $hasSecret = true }}
+                    {{ break }}
+                  {{ end }}
+                {{ end }}
+                {{ if $hasSecret }}
+            apiVersion: kubernetes.crossplane.io/v1alpha1
+            kind: Object
+            metadata:
+              name: {{ $name }}-{{ .name }}-secret
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: {{ $name }}-{{ .name }}-secret
+            spec:
+              providerConfigRef:
+                name: k8s-provider
+              forProvider:
+                manifest:
+                  apiVersion: v1
+                  kind: Secret
+                  metadata:
+                    name: {{ $name }}-{{ .name }}
+                    namespace: {{ $namespace }}
+                  type: Opaque
+                  data:
+                    {{ range .environment }}
+                      {{ if .secret }}
+                    {{ .name }}: {{ .value | b64enc }}
+                      {{ end }}
+                    {{ end }}
+            ---
+                {{ end }}
+              {{ end }}
+            {{ end }}
+            apiVersion: kubernetes.crossplane.io/v1alpha1
+            kind: Object
+            metadata:
+              name: {{ $name }}-deployment
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: {{ $name }}-deployment
+            spec:
+              providerConfigRef:
+                name: k8s-provider
+              forProvider:
+                manifest:
+                    apiVersion: apps/v1
+                    kind: Deployment
+                    metadata:
+                      name: {{ $name }}
+                      namespace: {{ $namespace }}
+                      labels:
+                        app: {{ $name }}
+                        flow.entigo.io/resource: {{ $name }}
+                    spec:
+                      replicas: {{ .observed.composite.resource.spec.replicas }}
+                      selector:
+                        matchLabels:
+                          app: {{ $name }}
+                      template:
+                        metadata:
+                          labels:
+                            app: {{ $name }}
+                            flow.entigo.io/resource: {{ $name }}
+                        spec:
+                          {{ if .imagePullSecrets }} 
+                          imagePullSecrets:
+                            {{ range .imagePullSecrets }}
+                            - name: {{ . }}
+                            {{ end }}
+                          {{ end }}
+                          containers:
+                            {{ range .observed.composite.resource.spec.containers }}
+                            - image: {{ .registry }}/{{ .repository }}:{{ .tag }}
+                              name: {{ .name }}
+                              {{ if .environment }}
+                                {{ $hasEnv := false }}
+                                {{ $hasSecret := false }}
+                                {{ range .environment }}
+                                   {{ if not .secret }}
+                                    {{ $hasEnv = true }}
+                                   {{ end }}
+                                   {{ if .secret }}
+                                    {{ $hasSecret = true }}
+                                   {{ end }}
+                                {{ end }}
+                                {{ if $hasEnv }}
+                              env:
+                                  {{ range .environment }}
+                                   {{ if not .secret }}
+                                    - name: {{ .name }}
+                                      value: {{ .value }}
+                                    {{ end }}
+                                  {{ end }}
+                                {{ end }}
+                                {{ if $hasSecret }}
+                              envFrom:
+                                - secretRef:
+                                    name: {{ $name }}-{{ .name }}
+                                {{ end }}
+                              {{ end }}
+                              {{ if .resources }}
+                              resources:
+                                limits:
+                                  cpu: {{ .resources.limits.cpu }}
+                                  memory: {{ .resources.limits.ram }}
+                              {{ end }}
+                            {{ end }}
+            ---
+            {{ $hasServices := false }}
+            {{ range .observed.composite.resource.spec.containers }}
+              {{ if .services }}
+                {{ $hasServices = true }}
+                {{ break }}
+              {{ end }}
+            {{ end }}
+            {{ if $hasServices }}
+            apiVersion: kubernetes.crossplane.io/v1alpha1
+            kind: Object
+            metadata:
+              name: {{ .observed.composite.resource.metadata.name }}-service
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: {{ .observed.composite.resource.metadata.name }}-service
+            spec:
+              providerConfigRef:
+                name: k8s-provider
+              forProvider:
+                manifest:
+                  apiVersion: v1
+                  kind: Service
+                  metadata:
+                    name: {{ $name }}
+                    namespace: {{ $namespace }}
+                  spec:
+                    selector:
+                      app: {{ $name }}
+                    ports:
+                    {{ range .observed.composite.resource.spec.containers }}
+                    {{ range .services }}
+                    - name: {{ .name }}
+                      protocol: {{ .protocol }}
+                      port: {{ .port }}
+                      targetPort: {{ .port }}
+                    {{ end }}
+                    {{else}}
+                    - name: http
+                      protocol: TCP
+                      port: 80
+                      targetPort: 80
+                    {{ end }}
+            {{ end }}
+    - step: automatically-detect-ready-composed-resources
+      functionRef:
+        name: function-auto-ready
