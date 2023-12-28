@@ -23,7 +23,7 @@ spec:
               {{ if .environment }}
                 {{ $hasSecret := false }}
                 {{ range .environment }}
-                  {{ if .protected }}
+                  {{ if .secret }}
                     {{ $hasSecret = true }}
                     {{ break }}
                   {{ end }}
@@ -48,7 +48,7 @@ spec:
                   type: Opaque
                   data:
                     {{ range .environment }}
-                      {{ if .protected }}
+                      {{ if .secret }}
                     {{ .name }}: {{ .value | b64enc }}
                       {{ end }}
                     {{ end }}
@@ -72,6 +72,9 @@ spec:
                     metadata:
                       name: {{ $name }}
                       namespace: {{ $namespace }}
+                      labels:
+                        app: {{ $name }}
+                        flow.entigo.io/resource: {{ $name }}
                     spec:
                       replicas: {{ .observed.composite.resource.spec.replicas }}
                       selector:
@@ -81,26 +84,33 @@ spec:
                         metadata:
                           labels:
                             app: {{ $name }}
+                            flow.entigo.io/resource: {{ $name }}
                         spec:
+                          {{ if .imagePullSecrets }} 
+                          imagePullSecrets:
+                            {{ range .imagePullSecrets }}
+                            - name: {{ . }}
+                            {{ end }}
+                          {{ end }}
                           containers:
                             {{ range .observed.composite.resource.spec.containers }}
-                            - image: {{ .repository }}:{{ .tag }}
+                            - image: {{ .registry }}/{{ .repository }}:{{ .tag }}
                               name: {{ .name }}
                               {{ if .environment }}
                                 {{ $hasEnv := false }}
                                 {{ $hasSecret := false }}
                                 {{ range .environment }}
-                                   {{ if not .protected }}
+                                   {{ if not .secret }}
                                     {{ $hasEnv = true }}
                                    {{ end }}
-                                   {{ if .protected }}
+                                   {{ if .secret }}
                                     {{ $hasSecret = true }}
                                    {{ end }}
                                 {{ end }}
                                 {{ if $hasEnv }}
                               env:
                                   {{ range .environment }}
-                                   {{ if not .protected }}
+                                   {{ if not .secret }}
                                     - name: {{ .name }}
                                       value: {{ .value }}
                                     {{ end }}

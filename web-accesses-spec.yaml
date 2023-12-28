@@ -1,10 +1,13 @@
 openapi: 3.1.0
 info:
   title: Entigo Flow Web Accesses
-  version: v1alpha1
+  version: 1.0.0
+servers:
+  - url: /v1alpha1
 paths:
   /web-accesses:
     get:
+      operationId: getWebAccesses
       summary: Get a list of web accesses
       responses:
         '200':
@@ -14,6 +17,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/WebAccesses'
     post:
+      operationId: createWebAccess
       summary: Create a new web access
       requestBody:
         content:
@@ -23,11 +27,12 @@ paths:
       responses:
         '200':
           description: OK
-  /web-accesses/{id}:
+  /web-accesses/{name}:
     put:
+      operationId: updateWebAccess
       summary: Update a web access
       parameters:
-        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/name'
       requestBody:
         content:
           application/json:
@@ -36,17 +41,26 @@ paths:
       responses:
         '200':
           description: OK
+    delete:
+      operationId: deleteWebAccess
+      summary: Delete a web access
+      parameters:
+        - $ref: '#/components/parameters/name'
+      responses:
+        '200':
+          description: OK
 components:
   parameters:
-    id:
-      name: id
+    name:
+      name: name
       in: path
-      description: Web Access ID
+      description: Web Access name
       required: true
       schema:
-        type: string
-        format: uuid
+        $ref: '#/components/schemas/name'
   schemas:
+    name:
+      type: string
     WebAccesses:
       type: array
       items:
@@ -56,18 +70,15 @@ components:
       required:
         - apiVersion
         - kind
-        - metadata
         - spec
       properties:
         apiVersion:
           type: string
         kind:
           type: string
+          enum: ['WebAccess']
         metadata:
           type: object
-          required:
-            - name
-            - namespace
           properties:
             name:
               type: string
@@ -76,7 +87,6 @@ components:
         spec:
           type: object
           required:
-            - domain
             - paths
           properties:
             domain:
@@ -108,5 +118,6 @@ components:
                   pathType:
                     name: type
                     type: string
+                    enum: ['Prefix', 'Exact']
                   targetPath:
                     type: string

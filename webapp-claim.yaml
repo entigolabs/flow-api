@@ -1,5 +1,5 @@
 apiVersion: flow.entigo.io/v1alpha1
-kind: Webapp
+kind: WebApp
 metadata:
   name: me-claim
   namespace: test
@@ -11,10 +11,10 @@ spec:
   containers:
     - environment:
         - name: NEW_ENV
-          protected: false
+          secret: false
           value: ENV_VALUE
         - name: NEW_SECRET
-          protected: true
+          secret: true
           value: SECRET_VALUE
       livenessProbe:
         failureThreshold: 3

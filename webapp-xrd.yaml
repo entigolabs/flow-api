@@ -8,7 +8,7 @@ spec:
     kind: CompositeWebapp
     plural: compositewebapps
   claimNames:
-    kind: Webapp
+    kind: WebApp
     plural: webapps
   versions:
     - name: v1alpha1
@@ -44,6 +44,8 @@ spec:
             spec:
               type: object
               properties:
+                kind:
+                  type: string
                 replicas:
                   type: integer
                   format: int32
@@ -56,6 +58,10 @@ spec:
                     - OnFailure
                     - Never
                   default: Always
+                imagePullSecrets:
+                  type: array
+                  items:
+                    type: string
                 containers:
                   type: array
                   items:
@@ -70,6 +76,8 @@ spec:
                       tag:
                         type: string
                       command:
+                        type: string
+                      exposedPort:
                         type: string
                       resources:
                         type: object
@@ -110,7 +118,7 @@ spec:
                               type: string
                             value:
                               type: string
-                            protected:
+                            secret:
                               type: boolean
                               default: false
                       livenessProbe:

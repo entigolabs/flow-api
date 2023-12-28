@@ -1,10 +1,13 @@
 openapi: 3.1.0
 info:
   title: Entigo Flow Workloads
-  version: v1alpha1
+  version: 1.0.0
+servers:
+  - url: /v1alpha1
 paths:
   /workloads:
     get:
+      operationId: getWorkloads
       summary: Get list of workloads
       responses:
         '200':
@@ -14,6 +17,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Workloads'
     post:
+      operationId: createWorkload
       summary: Create a new workload
       requestBody:
         content:
@@ -25,6 +29,7 @@ paths:
           description: OK
   /workloads/{name}:
     put:
+      operationId: updateWorkload
       summary: Update a workload
       parameters:
         - $ref: '#/components/parameters/workloadName'
@@ -37,13 +42,10 @@ paths:
         '200':
           description: OK
     get:
+      operationId: getWorkload
       summary: Get workload
       parameters:
-        - name: name
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/workloadName'
       responses:
         '200':
           description: OK
@@ -51,8 +53,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Workload'
+    delete:
+      operationId: deleteWorkload
+      summary: Delete workload
+      parameters:
+        - $ref: '#/components/parameters/workloadName'
+      responses:
+        '200':
+          description: OK
+  /workloads/{name}/deploy:
+    post:
+      operationId: deployWorkload
+      summary: Deploy workload
+      parameters:
+        - $ref: '#/components/parameters/workloadName'
+      responses:
+        '200':
+          description: OK
   /workloads/{name}/details:
     get:
+      operationId: getWorkloadDetails
       summary: Get workload info and status
       parameters:
         - $ref: '#/components/parameters/workloadName'
@@ -65,6 +85,7 @@ paths:
                 $ref: '#/components/schemas/WorkloadDetails'
   /workloads/{name}/pods:
     get:
+      operationId: getWorkloadPods
       summary: Get a list of workload pods
       parameters:
         - $ref: '#/components/parameters/workloadName'
@@ -74,14 +95,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  name:
-                    type: string
-                  full docker image with tag:
-                    type: string
-                  status:
-                    type: string
+                $ref: '#/components/schemas/WorkloadPods'
 components:
   parameters:
     workloadName:
@@ -90,11 +104,13 @@ components:
       description: Workload name
       required: true
       schema:
-        type: string
+        $ref: '#/components/schemas/Name'
   schemas:
+    Name:
+      type: string
     Status:
-        type: string
-        enum: [ 'Running', 'InProgress', 'Error', 'Stopped' ]
+      type: string
+      enum: [ 'Running', 'InProgress', 'Error', 'Stopped', 'Terminating' ]
     Workloads:
       type: array
       items:
@@ -104,6 +120,10 @@ components:
             type: string
           version:
             type: string
+          apiVersion:
+            type: string
+          kind:
+            $ref: '#/components/schemas/WorkloadKind'
           status:
             $ref: '#/components/schemas/Status'
     WorkloadDetails:
@@ -115,6 +135,8 @@ components:
           type: array
           items:
             type: string
+        version:
+          type: string
         modifiedAt:
           type: string
           format: date-time
@@ -133,63 +155,67 @@ components:
             $ref: '#/components/schemas/Status'
     PodSpec:
       type: object
+      required:
+        - kind
       properties:
-        spec:
-          type: object
-          properties:
-            replicas:
-              type: integer
-              format: int32
-              default: 1
-              min: 1
-            restartPolicy:
-              type: string
-              enum: [ 'Always', 'OnFailure', 'Never' ]
-              default: 'Always'
-            containers:
-              type: array
-              items:
+        kind:
+          type: string
+        replicas:
+          type: integer
+          format: int32
+          default: 1
+          min: 1
+        restartPolicy:
+          type: string
+          default: 'Always'
+        imagePullSecrets:
+          type: array
+          items:
+            type: string
+        containers:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              registry:
+                type: string
+              repository:
+                type: string
+              tag:
+                type: string
+              command:
+                type: string
+              exposedPort:
+                type: string
+              resources:
                 type: object
                 properties:
-                  name:
-                    type: string
-                  registry:
-                    type: string
-                  repository:
-                    type: string
-                  tag:
-                    type: string
-                  command:
-                    type: string
-                  resources:
+                  limits:
                     type: object
                     properties:
-                      limits:
-                        type: object
-                        properties:
-                          cpu:
-                            type: number
-                            format: double
-                          ram:
-                            type: number
-                            format: double
-                  services:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Service'
-                  environment:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Environment'
-                  livenessProbe:
-                    description: The kubelet uses liveness probes to know when to restart a container.
-                    $ref: '#/components/schemas/Probe'
-                  readinessProbe:
-                    description: The kubelet uses readiness probes to know when a container is ready to start accepting traffic.
-                    $ref: '#/components/schemas/Probe'
-                  startupProbe:
-                    description: The kubelet uses startup probes to know when a container application has started.
-                    $ref: '#/components/schemas/Probe'
+                      cpu:
+                        type: string
+                      ram:
+                        type: string
+              services:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+              environment:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Environment'
+              livenessProbe:
+                description: The kubelet uses liveness probes to know when to restart a container.
+                $ref: '#/components/schemas/Probe'
+              readinessProbe:
+                description: The kubelet uses readiness probes to know when a container is ready to start accepting traffic.
+                $ref: '#/components/schemas/Probe'
+              startupProbe:
+                description: The kubelet uses startup probes to know when a container application has started.
+                $ref: '#/components/schemas/Probe'
     CronJobSpec:
       allOf:
         - $ref: '#/components/schemas/PodSpec'
@@ -201,6 +227,9 @@ components:
               type: string
               enum: [ 'Allow', 'Forbid', 'Replace' ]
               default: 'Allow'
+    WorkloadKind:
+      type: string
+      enum: [ 'WebApp', 'CronJob' ]
     Workload:
       type: object
       required:
@@ -212,12 +241,11 @@ components:
         apiVersion:
           type: string
         kind:
-          type: string
+          $ref: '#/components/schemas/WorkloadKind'
         metadata:
           type: object
           required:
             - name
-            - namespace
           properties:
             name:
               type: string
@@ -225,12 +253,21 @@ components:
               type: string
             labels:
               type: object
-              propertyNames:
-                pattern: '^[A-Za-z][A-Za-z0-9_./-]*$'
+              additionalProperties:
+                type: string
+            annotations:
+              type: object
+              additionalProperties:
+                type: string
         spec:
           oneOf:
             - $ref: '#/components/schemas/PodSpec'
             - $ref: '#/components/schemas/CronJobSpec'
+          discriminator:
+            propertyName: kind
+            mapping:
+              WebApp: '#/components/schemas/PodSpec'
+              CronJob: '#/components/schemas/CronJobSpec'
     Service:
       type: object
       properties:
@@ -239,7 +276,7 @@ components:
         port:
           type: integer
           format: int32
-          min: 1024
+          min: 1
           max: 65535
         protocol:
           type: string
@@ -252,7 +289,7 @@ components:
           type: string
         value:
           type: string
-        protected:
+        secret:
           type: boolean
           default: false
     Probe:
@@ -292,54 +329,21 @@ components:
           format: int32
           min: 1
           default: 30
-    HorizontalScaling:
-      type: object
-      properties:
-        replicas:
-          type: integer
-          format: int32
-          default: 1
-          min: 1
-        auto:
-          type: object
-          properties:
-            minReplicas:
-              type: integer
-              format: int32
-              min: 1
-            maxReplicas:
-              type: integer
-              format: int32
-              min: 1
-            metrics:
-              type: array
-              items:
-                type: object
-                properties:
-                  type:
-                    type: string
-                    enum: [ 'Resource' ]
-                  resource:
-                    type: object
-                    properties:
-                      name:
-                        type: string
-                        enum: [ 'cpu', 'memory' ]
-                      target:
-                        type: object
-                        properties:
-                          type:
-                            type: string
-                            enum: [ 'Utilization', 'Value', 'AverageValue' ]
-                          oneOf:
-                            averageUtilization:
-                              type: integer
-                              format: int32
-                              min: 30
-                              max: 100
-                            value:
-                              type: integer
-                              format: int32
-                            averageValue:
-                              type: integer
-                              format: int32
+    WorkloadPods:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          containers:
+            type: array
+            items:
+              type: object
+              properties:
+                name:
+                  type: string
+                image:
+                  type: string
+                status:
+                  $ref: '#/components/schemas/Status'
