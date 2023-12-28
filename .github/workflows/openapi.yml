@@ -1,0 +1,89 @@
+name: flow-api-generator
+
+on: [push, pull_request]
+
+jobs:
+  openapi-generator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: join multiple spec files
+        run: npm install && npx @redocly/cli join openapi/*-spec.yaml -o out/openapi.yaml
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin' # See 'Supported distributions' for available options
+          java-version: '17'
+
+      - name: Generate Java Spring Server code
+        run: wget https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/7.2.0/openapi-generator-cli-7.2.0.jar -O openapi-generator-cli.jar
+
+      - name: Generate Java Spring Server code
+        run: |
+          java -jar openapi-generator-cli.jar generate -c config-java.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true
+          java -jar openapi-generator-cli.jar generate -c config-typescript.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true
+
+      - name: generate typescript packages.lock.json
+        working-directory: out/typescript
+        run: npm i --package-lock-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codegen-source
+          path: out/
+
+  java:
+    runs-on: ubuntu-latest
+    needs: openapi-generator
+    steps:
+      - uses: actions/download-artifact@v4
+        with: 
+          name: codegen-source
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin' # See 'Supported distributions' for available options
+          java-version: '17'
+          cache: 'maven'
+          cache-dependency-path: java-spring/pom.xml
+      - name: Build java SDK
+        working-directory: java-spring
+        run: mvn -B package -DskipTests -Dspring-boot.repackage.skip=true 
+
+      - name: publish maven artefacts
+        working-directory: java-spring
+        run: >
+          mvn -B deploy -DskipTests -Dspring-boot.repackage.skip=true 
+          -Dmaven.source.useDefaultManifestFile=true 
+          -Dmaven.source.includePom=true 
+          -DaltDeploymentRepository='github::default::https://maven.pkg.github.com/entigolabs/flow-api'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  typescript:
+    runs-on: ubuntu-latest
+    needs: openapi-generator
+    steps:
+      - uses: actions/download-artifact@v4
+        with: 
+          name: codegen-source  
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          registry-url: 'https://npm.pkg.github.com'
+          always-auth: true
+          cache: 'npm'
+          cache-dependency-path: typescript/package.json
+      - name: Build typescript SDK
+        working-directory: typescript
+        run: |
+          npm install
+          npm run build
+      - run: npm publish
+        working-directory: typescript
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

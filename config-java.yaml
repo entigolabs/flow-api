@@ -1,0 +1,34 @@
+inputSpec: ./out/openapi.yaml
+outputDir: ./out/java-spring/
+generatorName: spring
+
+globalProperties:
+  verbose: false
+  apiDocs: false
+  modelDocs: false
+  apiTests: false
+  modelTests: false
+
+  apiPackage: com.entigo.devportal.api.spec.controller
+  modelPackage: com.entigo.devportal.api.spec.entity
+  invokerPackage: com.entigo.devportal.api.spec.invoker
+  packageName: com.entigo.devportal.api.spec
+
+additionalProperties:
+  groupId: com.entigo
+  artifactId: flow-api
+  artifactVersion: 0.0.1-${env.GITHUB_RUN_NUMBER}
+  snapshotVersion: true
+  documentationProvider: none
+  openApiNullable: false
+  hideGenerationTimestamp: true
+  bigDecimalAsString: true
+  delegatePattern: true
+  useSwaggerUI: false
+  dateLibrary: java8
+  interfaceOnly: false
+  serializableModel: true
+  sourceFolder: ""
+  title: api
+  generateAliasAsModel: true
+  useSpringBoot3: true
