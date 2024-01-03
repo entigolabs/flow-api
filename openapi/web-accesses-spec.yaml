@@ -15,7 +15,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WebAccesses'
+                type: object
+                title: WebAccessesResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WebAccesses'
     post:
       operationId: createWebAccess
       summary: Create a new web access
@@ -27,6 +31,10 @@ paths:
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAccessResponse'
   /web-accesses/{name}:
     put:
       operationId: updateWebAccess
@@ -41,6 +49,10 @@ paths:
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAccessResponse'
     delete:
       operationId: deleteWebAccess
       summary: Delete a web access
@@ -61,6 +73,11 @@ components:
   schemas:
     name:
       type: string
+    WebAccessResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/WebAccess'
     WebAccesses:
       type: array
       items:
@@ -99,6 +116,7 @@ components:
               type: array
               items:
                 type: object
+                title: WebAccessPath
                 required:
                   - path
                   - host

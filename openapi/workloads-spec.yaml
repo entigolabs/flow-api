@@ -15,7 +15,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Workloads'
+                type: object
+                title: WorkloadsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Workloads'
     post:
       operationId: createWorkload
       summary: Create a new workload
@@ -27,6 +31,10 @@ paths:
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadResponse'
   /workloads/types:
     get:
       operationId: getWorkloadTypes
@@ -37,9 +45,14 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/WorkloadKind'
+                type: object
+                title: WorkloadKindsResponse
+                properties:
+                  data:
+                    type: array
+                    title: WorkloadKinds
+                    items:
+                      $ref: '#/components/schemas/WorkloadKind'
   /workloads/{name}:
     put:
       operationId: updateWorkload
@@ -54,6 +67,10 @@ paths:
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadResponse'
     get:
       operationId: getWorkload
       summary: Get workload
@@ -65,7 +82,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Workload'
+                $ref: '#/components/schemas/WorkloadResponse'
     delete:
       operationId: deleteWorkload
       summary: Delete workload
@@ -95,7 +112,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkloadDetails'
+                type: object
+                title: WorkloadDetailsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkloadDetails'
   /workloads/{name}/pods:
     get:
       operationId: getWorkloadPods
@@ -108,7 +129,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkloadPods'
+                type: object
+                title: WorkloadPodsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkloadPods'
 components:
   parameters:
     workloadName:
@@ -124,10 +149,16 @@ components:
     Status:
       type: string
       enum: [ 'Running', 'InProgress', 'Error', 'Stopped', 'Terminating' ]
+    WorkloadResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Workload'
     Workloads:
       type: array
       items:
         type: object
+        title: WorkloadList
         properties:
           name:
             type: string
@@ -155,17 +186,6 @@ components:
           format: date-time
         modifiedBy:
           type: string
-    Pods:
-      type: array
-      items:
-        type: object
-        properties:
-          name:
-            type: string
-          image:
-            type: string
-          status:
-            $ref: '#/components/schemas/Status'
     PodSpec:
       type: object
       required:
@@ -189,6 +209,7 @@ components:
           type: array
           items:
             type: object
+            title: Container
             properties:
               name:
                 type: string
@@ -204,9 +225,11 @@ components:
                 type: string
               resources:
                 type: object
+                title: ContainerResources
                 properties:
                   limits:
                     type: object
+                    title: ResourceLimits
                     properties:
                       cpu:
                         type: string
@@ -346,14 +369,15 @@ components:
       type: array
       items:
         type: object
+        title: WorkloadPod
         properties:
           name:
             type: string
           containers:
             type: array
             items:
-              $ref: '#/components/schemas/Container'
-    Container:
+              $ref: '#/components/schemas/ContainerStatus'
+    ContainerStatus:
       type: object
       properties:
         name:
