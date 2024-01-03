@@ -26,7 +26,7 @@ jobs:
 
       - name: Generate Java Spring Server code
         run: |
-          java -jar openapi-generator-cli.jar generate -c config-java.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true
+          java -jar openapi-generator-cli.jar generate -c config-java.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true --additional-properties=artifactVersion=0.0.1-${GITHUB_RUN_NUMBER}
           java -jar openapi-generator-cli.jar generate -c config-typescript.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true
 
       - name: generate typescript packages.lock.json
@@ -52,7 +52,7 @@ jobs:
           cache-dependency-path: java-spring/pom.xml
       - name: Build java SDK
         working-directory: java-spring
-        run: mvn -B package -DskipTests -Dspring-boot.repackage.skip=true -Drevision=0.0.1-${GITHUB_RUN_NUMBER}-SNAPSHOT
+        run: mvn -B package -DskipTests -Dspring-boot.repackage.skip=true
 
       - name: publish maven artefacts
         working-directory: java-spring
@@ -61,7 +61,6 @@ jobs:
           -Dmaven.source.useDefaultManifestFile=true 
           -Dmaven.source.includePom=true 
           -DaltDeploymentRepository='github::default::https://maven.pkg.github.com/entigolabs/flow-api'
-          -Drevision=0.0.1-${GITHUB_RUN_NUMBER}-SNAPSHOT
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
