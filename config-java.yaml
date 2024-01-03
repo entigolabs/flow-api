@@ -8,8 +8,10 @@ globalProperties:
   modelDocs: false
   apiTests: false
   modelTests: false
+  skipFormModel: false
 
 additionalProperties:
+  modelNameSuffix: Entity
   groupId: com.entigo
   artifactId: flow-api
   artifactVersion: 0.0.1
