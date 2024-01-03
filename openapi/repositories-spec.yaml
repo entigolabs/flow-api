@@ -1,0 +1,126 @@
+openapi: 3.1.0
+info:
+  title: Entigo Flow Registries
+  version: 1.0.0
+servers:
+  - url: /v1alpha1
+paths:
+  /repositories:
+    get:
+      operationId: getRepositories
+      summary: Get a list of repositories
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Repositories'
+    post:
+      operationId: createRepository
+      summary: Create a new repository
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Repository'
+      responses:
+        '200':
+          description: OK
+  /repositories/search:
+    get:
+      operationId: searchRepositories
+      summary: Search for a repository
+      parameters:
+        - $ref: '#/components/parameters/searchQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Repositories'
+  /repositories/login:
+    get:
+      operationId: getRepositoryLogin
+      summary: Get a repository login
+      parameters:
+        - $ref: '#/components/parameters/idToken'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryUser'
+  /repositories/tags:
+    get:
+      operationId: getRepositoryTags
+      summary: Get a list of repository tags
+      parameters:
+        - $ref: '#/components/parameters/repositoryName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tags'
+components:
+  parameters:
+    idToken:
+      name: idToken
+      in: header
+      required: true
+      description: ID token
+      schema:
+        $ref: '#/components/schemas/IdToken'
+    repositoryName:
+      name: name
+      in: query
+      description: Repository name
+      required: true
+      schema:
+        $ref: '#/components/schemas/Name'
+    searchQuery:
+      name: query
+      in: query
+      required: true
+      description: Search query
+      schema:
+        $ref: '#/components/schemas/Name'
+  schemas:
+    Name:
+      type: string
+    IdToken:
+      type: string
+    Repository:
+      type: object
+      properties:
+        name:
+          type: string
+    Repositories:
+      type: array
+      items:
+        type: string
+    Tags:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: object
+            properties:
+              tag:
+                type: string
+              updatedAt:
+                type: string
+                format: date-time
+    RepositoryUser:
+        type: object
+        properties:
+          username:
+            type: string
+          password:
+            type: string
+            format: password

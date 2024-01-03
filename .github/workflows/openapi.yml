@@ -27,6 +27,8 @@ jobs:
       - name: Generate Java Spring Server code
         run: |
           java -jar openapi-generator-cli.jar generate -c config-java.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true --additional-properties=artifactVersion=0.0.1-${GITHUB_RUN_NUMBER}
+          mkdir -p src/main/java
+          mv com src/main/java/com
           java -jar openapi-generator-cli.jar generate -c config-typescript.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true
 
       - name: generate typescript packages.lock.json

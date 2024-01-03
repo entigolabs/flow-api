@@ -27,6 +27,19 @@ paths:
       responses:
         '200':
           description: OK
+  /workloads/types:
+    get:
+      operationId: getWorkloadTypes
+      summary: Get list of workload types
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkloadKind'
   /workloads/{name}:
     put:
       operationId: updateWorkload
@@ -339,11 +352,16 @@ components:
           containers:
             type: array
             items:
-              type: object
-              properties:
-                name:
-                  type: string
-                image:
-                  type: string
-                status:
-                  $ref: '#/components/schemas/Status'
+              $ref: '#/components/schemas/Container'
+    Container:
+      type: object
+      properties:
+        name:
+          type: string
+        image:
+          type: string
+        restarts:
+          type: integer
+          format: int32
+        status:
+          $ref: '#/components/schemas/Status'
