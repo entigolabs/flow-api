@@ -17,7 +17,7 @@ globalProperties:
 additionalProperties:
   groupId: com.entigo
   artifactId: flow-api
-  artifactVersion: 0.0.1-${artifactVersion}
+  artifactVersion: ${revision}
   snapshotVersion: true
   documentationProvider: none
   openApiNullable: false

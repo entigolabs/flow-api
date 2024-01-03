@@ -61,7 +61,7 @@ jobs:
           -Dmaven.source.useDefaultManifestFile=true 
           -Dmaven.source.includePom=true 
           -DaltDeploymentRepository='github::default::https://maven.pkg.github.com/entigolabs/flow-api'
-          -DartifactVersion=0.0.1-${GITHUB_RUN_NUMBER}
+          -Drevision=0.0.1-${GITHUB_RUN_NUMBER}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
