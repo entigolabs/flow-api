@@ -1,6 +1,6 @@
 name: flow-api-generator
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
   openapi-generator:
@@ -105,8 +105,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: 0.0.1-${GITHUB_RUN_NUMBER}
-          release_name: Release 0.0.1-${GITHUB_RUN_NUMBER}
+          tag_name: "0.0.1-${GITHUB_RUN_NUMBER}"
+          release_name: "Release 0.0.1-${GITHUB_RUN_NUMBER}"
           draft: false
           prerelease: false
 
