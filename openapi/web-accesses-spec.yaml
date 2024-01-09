@@ -4,11 +4,15 @@ info:
   version: 1.0.0
 servers:
   - url: /v1alpha1
+tags:
+  - name: web-accesses
 paths:
   /web-accesses:
     get:
       operationId: getWebAccesses
       summary: Get a list of web accesses
+      tags:
+        - web-accesses
       responses:
         '200':
           description: OK
@@ -23,6 +27,8 @@ paths:
     post:
       operationId: createWebAccess
       summary: Create a new web access
+      tags:
+        - web-accesses
       requestBody:
         content:
           application/json:
@@ -39,6 +45,8 @@ paths:
     put:
       operationId: updateWebAccess
       summary: Update a web access
+      tags:
+        - web-accesses
       parameters:
         - $ref: '#/components/parameters/name'
       requestBody:
@@ -56,6 +64,8 @@ paths:
     delete:
       operationId: deleteWebAccess
       summary: Delete a web access
+      tags:
+        - web-accesses
       parameters:
         - $ref: '#/components/parameters/name'
       responses:

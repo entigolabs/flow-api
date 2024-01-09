@@ -1,0 +1,17 @@
+inputSpec: ./out/openapi.yaml
+outputDir: ./out/go/flowapi
+generatorName: go
+
+globalProperties:
+  verbose: false
+  apiDocs: false
+  modelDocs: false
+  apiTests: false
+  modelTests: false
+
+packageName: 'flowapi'
+packageVersion: '0.0.1'
+snapshot: true
+
+gitUserId: entigolabs
+gitRepoId: flow-api

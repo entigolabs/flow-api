@@ -4,11 +4,15 @@ info:
   version: 1.0.0
 servers:
   - url: /v1alpha1
+tags:
+  - name: workloads
 paths:
   /workloads:
     get:
       operationId: getWorkloads
       summary: Get list of workloads
+      tags:
+        - workloads
       responses:
         '200':
           description: OK
@@ -23,6 +27,8 @@ paths:
     post:
       operationId: createWorkload
       summary: Create a new workload
+      tags:
+        - workloads
       requestBody:
         content:
           application/json:
@@ -39,6 +45,8 @@ paths:
     get:
       operationId: getWorkloadTypes
       summary: Get list of workload types
+      tags:
+        - workloads
       responses:
         '200':
           description: OK
@@ -57,6 +65,8 @@ paths:
     put:
       operationId: updateWorkload
       summary: Update a workload
+      tags:
+        - workloads
       parameters:
         - $ref: '#/components/parameters/workloadName'
       requestBody:
@@ -74,6 +84,8 @@ paths:
     get:
       operationId: getWorkload
       summary: Get workload
+      tags:
+        - workloads
       parameters:
         - $ref: '#/components/parameters/workloadName'
       responses:
@@ -86,6 +98,8 @@ paths:
     delete:
       operationId: deleteWorkload
       summary: Delete workload
+      tags:
+        - workloads
       parameters:
         - $ref: '#/components/parameters/workloadName'
       responses:
@@ -95,6 +109,8 @@ paths:
     post:
       operationId: deployWorkload
       summary: Deploy workload
+      tags:
+        - workloads
       parameters:
         - $ref: '#/components/parameters/workloadName'
       responses:
@@ -104,6 +120,8 @@ paths:
     get:
       operationId: getWorkloadDetails
       summary: Get workload info and status
+      tags:
+        - workloads
       parameters:
         - $ref: '#/components/parameters/workloadName'
       responses:
@@ -121,6 +139,8 @@ paths:
     get:
       operationId: getWorkloadPods
       summary: Get a list of workload pods
+      tags:
+        - workloads
       parameters:
         - $ref: '#/components/parameters/workloadName'
       responses:

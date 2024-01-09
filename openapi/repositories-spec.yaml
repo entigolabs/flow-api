@@ -1,14 +1,18 @@
 openapi: 3.1.0
 info:
-  title: Entigo Flow Registries
+  title: Entigo Flow repositories
   version: 1.0.0
 servers:
   - url: /v1alpha1
+tags:
+  - name: repositories
 paths:
   /repositories:
     get:
       operationId: getRepositories
       summary: Get a list of repositories
+      tags:
+        - repositories
       responses:
         '200':
           description: OK
@@ -19,6 +23,8 @@ paths:
     post:
       operationId: createRepository
       summary: Create a new repository
+      tags:
+        - repositories
       requestBody:
         content:
           application/json:
@@ -39,6 +45,8 @@ paths:
     get:
       operationId: searchRepositories
       summary: Search for a repository
+      tags:
+        - repositories
       parameters:
         - $ref: '#/components/parameters/searchQuery'
       responses:
@@ -52,6 +60,8 @@ paths:
     get:
       operationId: getRepositoryLogin
       summary: Get a repository login
+      tags:
+        - repositories
       parameters:
         - $ref: '#/components/parameters/idToken'
       responses:
@@ -69,6 +79,8 @@ paths:
     get:
       operationId: getRepositoryTags
       summary: Get a list of repository tags
+      tags:
+        - repositories
       parameters:
         - $ref: '#/components/parameters/repositoryName'
       responses:
