@@ -31,5 +31,4 @@ additionalProperties:
   useSpringBoot3: true
   apiPackage: com.entigo.devportal.api.spec.controller
   modelPackage: com.entigo.devportal.api.spec.entity
-  invokerPackage: com.entigo.devportal.api.spec.invoker
   packageName: com.entigo.devportal.api.spec
