@@ -113,9 +113,12 @@ jobs:
 
       - name: Remove unused Go imports
         run: |
-          sudo snap install goimports-reviser
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew tap incu6us/homebrew-tap
+          brew install incu6us/homebrew-tap/goimports-reviser
           cd out/go/flowapi
           goimports-reviser -rm-unused -apply-to-generated-files ./...
+          cd -
 
       - name: Create output
         run: |
