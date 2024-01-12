@@ -112,7 +112,7 @@ jobs:
           path: out
 
       - name: Create output
-        run: cp -r developer_portal_cli_sdk/* out/go/flowapi
+        run: cp -r developer_portal_cli_sdk/{.,}* out/go/flowapi
 
       - name: Config git
         run: |
