@@ -111,6 +111,12 @@ jobs:
           name: codegen-source
           path: out
 
+      - name: Remove unused Go imports
+        run: |
+          snap install goimports-reviser
+          cd out/go/flowapi
+          goimports-reviser -rm-unused -apply-to-generated-files ./...
+
       - name: Create output
         run: |
           cp -r developer_portal_cli_sdk/* out/go/flowapi
