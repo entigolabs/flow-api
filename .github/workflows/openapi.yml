@@ -114,6 +114,7 @@ jobs:
       - name: Create output
         run: |
           cp -r developer_portal_cli_sdk/* out/go/flowapi
+          mkdir -p out/go/flowapi/.github/workflows
           cp developer_portal_cli_sdk/.github/workflows/release.yaml out/go/flowapi/.github/workflows/release.yaml
 
       - name: Config git
