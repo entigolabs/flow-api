@@ -111,16 +111,6 @@ jobs:
           name: codegen-source
           path: out
 
-      - name: Test
-        run: |
-          ls
-          pwd
-          ls ~
-          ls /home/runner/work/flow-api/
-          ls /home/runner/work/
-          ls /home/runner/
-          ls /home/
-
       - name: Create output
         run: cp -r developer_portal_cli_sdk/ out/go/flowapi
 
