@@ -103,19 +103,19 @@ jobs:
     needs: openapi-generator
     steps:
       - uses: actions/checkout@v2
-      - name: creates output
+      - name: Create output
         run: sh ./developer_portal_cli_sdk/build.sh
 
       - name: Config git
         run: |
           git config --unset-all http.https://github.com/.extraheader
 
-      - name: Pushes to another repository
+      - name: Push to another repository
         uses: cpina/github-action-push-to-another-repository@main
         env:
           SSH_DEPLOY_KEY: ${{ secrets.SSH_DEPLOY_KEY }}
         with:
-          source-directory: 'codegen-source/go/flowapi'
+          source-directory: 'out/go/flowapi'
           destination-github-username: 'entigolabs'
           destination-repository-name: 'developer_portal_cli_sdk'
           user-email: taivox@gmail.com
