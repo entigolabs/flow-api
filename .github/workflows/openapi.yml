@@ -113,7 +113,7 @@ jobs:
 
       - name: Remove unused Go imports
         run: |
-          snap install goimports-reviser
+          sudo snap install goimports-reviser
           cd out/go/flowapi
           goimports-reviser -rm-unused -apply-to-generated-files ./...
 
