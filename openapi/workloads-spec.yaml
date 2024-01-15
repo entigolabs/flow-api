@@ -437,12 +437,12 @@ components:
         type: object
         title: WorkloadVersion
         properties:
-        version:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-        modifiedBy:
-          type: string
-        spec:
-          type: string
+          version:
+            type: string
+          createdAt:
+            type: string
+            format: date-time
+          modifiedBy:
+            type: string
+          spec:
+            type: string
