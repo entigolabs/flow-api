@@ -15,3 +15,6 @@ snapshot: true
 
 gitUserId: entigolabs
 gitRepoId: developer_portal_cli_sdk
+
+additionalProperties:
+  useOneOfDiscriminatorLookup: true

@@ -316,14 +316,16 @@ components:
               additionalProperties:
                 type: string
         spec:
-          oneOf:
-            - $ref: '#/components/schemas/PodSpec'
-            - $ref: '#/components/schemas/CronJobSpec'
-          discriminator:
-            propertyName: kind
-            mapping:
-              WebApp: '#/components/schemas/PodSpec'
-              CronJob: '#/components/schemas/CronJobSpec'
+          $ref: '#/components/schemas/WorkloadSpec'
+    WorkloadSpec:
+      oneOf:
+        - $ref: '#/components/schemas/PodSpec'
+        - $ref: '#/components/schemas/CronJobSpec'
+      discriminator:
+        propertyName: kind
+        mapping:
+          WebApp: '#/components/schemas/PodSpec'
+          CronJob: '#/components/schemas/CronJobSpec'
     Service:
       type: object
       properties:
