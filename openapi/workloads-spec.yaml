@@ -154,6 +154,25 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/WorkloadPods'
+  /workloads/{name}/versions:
+    get:
+      operationId: getWorkloadVersions
+      summary: Get a list of workload versions
+      tags:
+        - workloads
+      parameters:
+        - $ref: '#/components/parameters/workloadName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: WorkloadVersionsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkloadVersions'
 components:
   parameters:
     workloadName:
@@ -395,6 +414,9 @@ components:
         properties:
           name:
             type: string
+          createdAt:
+            type: string
+            format: date-time
           containers:
             type: array
             items:
@@ -411,3 +433,18 @@ components:
           format: int32
         status:
           $ref: '#/components/schemas/Status'
+    WorkloadVersions:
+      type: array
+      items:
+        type: object
+        title: WorkloadVersion
+        properties:
+          version:
+            type: string
+          createdAt:
+            type: string
+            format: date-time
+          modifiedBy:
+            type: string
+          spec:
+            $ref: '#/components/schemas/WorkloadSpec'
