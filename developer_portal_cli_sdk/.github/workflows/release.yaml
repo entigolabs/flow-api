@@ -10,11 +10,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v3
-      - name: Generate Changelog
-        run: echo "# Sample changelog" > ${{ github.workspace }}-CHANGELOG.txt
+
+      - name: Get Commit Message
+        id: commit_message
+        run: |
+          COMMIT_MESSAGE=$(git log -1 --pretty=%B)
+          echo "::set-output name=commit_message::$COMMIT_MESSAGE"
+
       - name: Release
         uses: softprops/action-gh-release@v1
         with:
           tag_name: v0.0.${{ github.run_number }}
-          body_path: ${{ github.workspace }}-CHANGELOG.txt
+          body: ${{ steps.commit_message.outputs.commit_message }}
           token: ${{ secrets.GITHUB_TOKEN }}

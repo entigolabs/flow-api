@@ -2,8 +2,7 @@ name: flow-api-generator
 
 on:
   push:
-    # branches: [ main ]
-    branches: [RD-160]
+    branches: [main]
 
 jobs:
   openapi-generator:
@@ -44,60 +43,60 @@ jobs:
           name: codegen-source
           path: out/
 
-  # java:
-  #   runs-on: ubuntu-latest
-  #   needs: openapi-generator
-  #   steps:
-  #     - uses: actions/download-artifact@v4
-  #       with:
-  #         name: codegen-source
-  #     - uses: actions/setup-java@v4
-  #       with:
-  #         distribution: 'temurin' # See 'Supported distributions' for available options
-  #         java-version: '17'
-  #         cache: 'maven'
-  #         cache-dependency-path: java-spring/pom.xml
-  #     - name: Build java SDK
-  #       working-directory: java-spring
-  #       run: |
-  #         mkdir -p src/main/java
-  #         mv com src/main/java/com
-  #         mvn -B package -DskipTests -Dspring-boot.repackage.skip=true
+  java:
+    runs-on: ubuntu-latest
+    needs: openapi-generator
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: codegen-source
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin' # See 'Supported distributions' for available options
+          java-version: '17'
+          cache: 'maven'
+          cache-dependency-path: java-spring/pom.xml
+      - name: Build java SDK
+        working-directory: java-spring
+        run: |
+          mkdir -p src/main/java
+          mv com src/main/java/com
+          mvn -B package -DskipTests -Dspring-boot.repackage.skip=true
 
-  #     - name: publish maven artefacts
-  #       working-directory: java-spring
-  #       run: >
-  #         mvn -B deploy -DskipTests -Dspring-boot.repackage.skip=true
-  #         -Dmaven.source.useDefaultManifestFile=true
-  #         -Dmaven.source.includePom=true
-  #         -DaltDeploymentRepository='github::default::https://maven.pkg.github.com/entigolabs/flow-api'
-  #       env:
-  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: publish maven artefacts
+        working-directory: java-spring
+        run: >
+          mvn -B deploy -DskipTests -Dspring-boot.repackage.skip=true
+          -Dmaven.source.useDefaultManifestFile=true
+          -Dmaven.source.includePom=true
+          -DaltDeploymentRepository='github::default::https://maven.pkg.github.com/entigolabs/flow-api'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # typescript:
-  #   runs-on: ubuntu-latest
-  #   needs: openapi-generator
-  #   steps:
-  #     - uses: actions/download-artifact@v4
-  #       with:
-  #         name: codegen-source
-  #     - uses: actions/setup-node@v4
-  #       with:
-  #         node-version: '20.x'
-  #         registry-url: 'https://npm.pkg.github.com'
-  #         always-auth: true
-  #         cache: 'npm'
-  #         cache-dependency-path: typescript/package.json
-  #     - name: Build typescript SDK
-  #       working-directory: typescript
-  #       run: |
-  #         npm install
-  #         npm run build
-  #         echo -e "\nsrc/**/*" >> .npmignore
-  #     - run: npm publish
-  #       working-directory: typescript
-  #       env:
-  #         NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  typescript:
+    runs-on: ubuntu-latest
+    needs: openapi-generator
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: codegen-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          registry-url: 'https://npm.pkg.github.com'
+          always-auth: true
+          cache: 'npm'
+          cache-dependency-path: typescript/package.json
+      - name: Build typescript SDK
+        working-directory: typescript
+        run: |
+          npm install
+          npm run build
+          echo -e "\nsrc/**/*" >> .npmignore
+      - run: npm publish
+        working-directory: typescript
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   go:
     runs-on: ubuntu-latest
@@ -130,6 +129,14 @@ jobs:
         run: |
           git config --unset-all http.https://github.com/.extraheader
 
+      - name: Get commit information
+        id: commit_info
+        run: |
+          COMMIT_MESSAGE=$(git log -1 --pretty=%B)
+          COMMITTER_EMAIL=$(git log -1 --pretty=%ce)
+          echo "::set-output name=commit_message::$COMMIT_MESSAGE"
+          echo "::set-output name=commiter_email::$COMMITTER_EMAIL"
+
       - name: Push to another repository
         uses: cpina/github-action-push-to-another-repository@main
         env:
@@ -138,6 +145,6 @@ jobs:
           source-directory: 'out/go/flowapi'
           destination-github-username: 'entigolabs'
           destination-repository-name: 'developer_portal_cli_sdk'
-          user-email: taivox@gmail.com
-          commit-message: ORIGIN_COMMIT
+          user-email: ${{ steps.commit_info.outputs.commiter_email }}
+          commit-message: ${{ steps.commit_info.outputs.commit_message }}
           target-branch: main
