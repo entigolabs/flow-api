@@ -2,7 +2,7 @@ name: flow-api-generator
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   openapi-generator:
@@ -10,6 +10,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20.x'
@@ -35,7 +36,9 @@ jobs:
       - name: generate typescript packages.lock.json
         working-directory: out/typescript
         run: npm i --package-lock-only
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
         with:
           name: codegen-source
           path: out/
@@ -45,7 +48,7 @@ jobs:
     needs: openapi-generator
     steps:
       - uses: actions/download-artifact@v4
-        with: 
+        with:
           name: codegen-source
       - uses: actions/setup-java@v4
         with:
@@ -63,9 +66,9 @@ jobs:
       - name: publish maven artefacts
         working-directory: java-spring
         run: >
-          mvn -B deploy -DskipTests -Dspring-boot.repackage.skip=true 
-          -Dmaven.source.useDefaultManifestFile=true 
-          -Dmaven.source.includePom=true 
+          mvn -B deploy -DskipTests -Dspring-boot.repackage.skip=true
+          -Dmaven.source.useDefaultManifestFile=true
+          -Dmaven.source.includePom=true
           -DaltDeploymentRepository='github::default::https://maven.pkg.github.com/entigolabs/flow-api'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -75,8 +78,8 @@ jobs:
     needs: openapi-generator
     steps:
       - uses: actions/download-artifact@v4
-        with: 
-          name: codegen-source  
+        with:
+          name: codegen-source
       - uses: actions/setup-node@v4
         with:
           node-version: '20.x'
@@ -95,31 +98,53 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-#  go:
-#    runs-on: ubuntu-latest
-#    needs: openapi-generator
-#    steps:
-#      - uses: actions/download-artifact@v4
-#        with:
-#          name: codegen-source
-#      - name: Create Release
-#        id: create_release
-#        uses: actions/create-release@v1
-#        env:
-#          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-#        with:
-#          tag_name: "0.0.1-${GITHUB_RUN_NUMBER}"
-#          release_name: "Release 0.0.1-${GITHUB_RUN_NUMBER}"
-#          draft: false
-#          prerelease: false
-#
-#      - name: Upload Release Asset
-#        id: upload-release-asset
-#        uses: actions/upload-release-asset@v1
-#        env:
-#          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-#        with:
-#          upload_url: ${{ steps.create_release.outputs.upload_url }}
-#          asset_path: ./go/flowapi
-#          asset_name: flowapigo
-#          asset_content_type: application/octet-stream
+  go:
+    runs-on: ubuntu-latest
+    needs: openapi-generator
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: codegen-source
+          path: out
+
+      - name: Remove unused Go imports
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew tap incu6us/homebrew-tap
+          brew install incu6us/homebrew-tap/goimports-reviser
+          cd out/go/flowapi
+          goimports-reviser -rm-unused -apply-to-generated-files ./...
+          cd -
+
+      - name: Create output
+        run: |
+          cp -r developer_portal_cli_sdk/* out/go/flowapi
+          mkdir -p out/go/flowapi/.github/workflows
+          cp developer_portal_cli_sdk/.github/workflows/release.yaml out/go/flowapi/.github/workflows/release.yaml
+
+      - name: Config git
+        run: |
+          git config --unset-all http.https://github.com/.extraheader
+
+      - name: Get commit information
+        id: commit_info
+        run: |
+          COMMIT_MESSAGE=$(git log -1 --pretty=%B)
+          COMMITTER_EMAIL=$(git log -1 --pretty=%ce)
+          echo "::set-output name=commit_message::$COMMIT_MESSAGE"
+          echo "::set-output name=commiter_email::$COMMITTER_EMAIL"
+
+      - name: Push to another repository
+        uses: cpina/github-action-push-to-another-repository@main
+        env:
+          SSH_DEPLOY_KEY: ${{ secrets.SSH_DEPLOY_KEY }}
+        with:
+          source-directory: 'out/go/flowapi'
+          destination-github-username: 'entigolabs'
+          destination-repository-name: 'developer_portal_cli_sdk'
+          user-email: ${{ steps.commit_info.outputs.commiter_email }}
+          commit-message: ${{ steps.commit_info.outputs.commit_message }}
+          target-branch: main

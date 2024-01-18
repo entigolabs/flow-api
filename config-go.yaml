@@ -9,9 +9,12 @@ globalProperties:
   apiTests: false
   modelTests: false
 
-packageName: 'flowapi'
-packageVersion: '0.0.1'
+packageName: "flowapi"
+packageVersion: "0.0.1"
 snapshot: true
 
 gitUserId: entigolabs
-gitRepoId: flow-api
+gitRepoId: developer_portal_cli_sdk
+
+additionalProperties:
+  useOneOfDiscriminatorLookup: true
