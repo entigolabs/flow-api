@@ -433,6 +433,8 @@ components:
           format: int32
         status:
           $ref: '#/components/schemas/Status'
+        reason:
+          type: string
     WorkloadVersions:
       type: array
       items:
