@@ -153,6 +153,8 @@ components:
     RepositoryUser:
       type: object
       properties:
+        registryUri:
+          type: string
         username:
           type: string
         password:
