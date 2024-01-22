@@ -41,6 +41,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkloadResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /workloads/types:
     get:
       operationId: getWorkloadTypes
@@ -81,6 +87,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkloadResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
     get:
       operationId: getWorkload
       summary: Get workload
@@ -182,7 +194,41 @@ components:
       required: true
       schema:
         $ref: '#/components/schemas/Name'
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+    InternalError:
+      description: Internal error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
   schemas:
+    Errors:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            type: object
+            title: ErrorMessage
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
     Name:
       type: string
     Status:
