@@ -100,6 +100,28 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Tags'
+  /repositories/tags/image:
+    post:
+      operationId: getRepositoryTagImage
+      summary: Get a repository tag image details
+      tags:
+        - repositories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepositoryTagRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: TagImageResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RepositoryTagImage'
 components:
   parameters:
     idToken:
@@ -166,3 +188,40 @@ components:
         password:
           type: string
           format: password
+    RepositoryTagRequest:
+      type: object
+      required:
+        - repository
+        - tag
+      properties:
+        repository:
+          type: string
+        tag:
+          type: string
+    RepositoryTagImage:
+      type: object
+      properties:
+        env:
+          type: object
+          additionalProperties:
+            type: string
+        command:
+          type: array
+          items:
+            type: string
+        entrypoint:
+          type: array
+          items:
+            type: string
+        volumes:
+          type: array
+          items:
+            type: string
+        exposedPorts:
+          type: array
+          items:
+            type: string
+        labels:
+          type: object
+          additionalProperties:
+            type: string
