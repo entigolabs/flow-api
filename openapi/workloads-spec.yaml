@@ -185,6 +185,25 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/WorkloadVersions'
+  /workloads/{name}/deployment:
+    get:
+      operationId: getWorkloadDeployment
+      summary: Get a workload deployment
+      tags:
+        - workloads
+      parameters:
+        - $ref: '#/components/parameters/workloadName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: WorkloadDeploymentResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkloadDeployment'
 components:
   parameters:
     workloadName:
@@ -496,3 +515,15 @@ components:
             type: string
           spec:
             $ref: '#/components/schemas/WorkloadSpec'
+    WorkloadDeployment:
+      type: object
+      properties:
+        version:
+          type: string
+        modifiedAt:
+          type: string
+          format: date-time
+        modifiedBy:
+          type: string
+        spec:
+          $ref: '#/components/schemas/WorkloadSpec'
