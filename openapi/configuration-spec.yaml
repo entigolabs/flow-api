@@ -3,11 +3,11 @@ info:
   title: Entigo Flow configuration
   version: 1.0.0
 servers:
-  - url: /v1
+  - url: /v1alpha1
 tags:
   - name: configuration
 paths:
-  /client-configuration:
+  /configuration/client-configuration:
     get:
       operationId: getClientConfiguration
       summary: Get client configuration for openId Connect
