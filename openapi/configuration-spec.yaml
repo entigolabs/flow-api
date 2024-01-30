@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info:
+  title: Entigo Flow configuration
+  version: 1.0.0
+servers:
+  - url: /v1
+tags:
+  - name: configuration
+paths:
+  /client-configuration:
+    get:
+      operationId: getClientConfiguration
+      summary: Get client configuration for openId Connect
+      tags:
+        - configuration
+      parameters:
+        - $ref: '#/components/parameters/identityProvider'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: ClientConfigurationResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ClientConfiguration'
+components:
+  parameters:
+    identityProvider:
+      name: identityProvider
+      in: query
+      description: Identity provider
+      required: true
+      schema:
+        $ref: '#/components/schemas/IdentityProvider'
+  schemas:
+    IdentityProvider:
+      type: string
+    IdToken:
+      type: string
+    ClientConfiguration:
+      type: object
+      properties:
+        clientId:
+          type: string
+        scope:
+          type: string
+        issuer:
+          type: string
