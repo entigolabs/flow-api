@@ -95,6 +95,25 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/RepositoryUser'
+  /repositories/registry:
+    get:
+      operationId: getRepositoryRegistry
+      summary: Get a repository registry
+      tags:
+        - repositories
+      parameters:
+        - $ref: '#/components/parameters/repositoryName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RegistryResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Registry'
   /repositories/tags:
     get:
       operationId: getRepositoryTags
@@ -268,3 +287,8 @@ components:
           type: object
           additionalProperties:
             type: string
+    Registry:
+      type: object
+      properties:
+        registry:
+          type: string
