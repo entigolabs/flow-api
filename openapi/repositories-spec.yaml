@@ -47,6 +47,22 @@ paths:
           $ref: 'workloads-spec.yaml#/components/responses/NotFound'
         '500':
           $ref: 'workloads-spec.yaml#/components/responses/InternalError'
+    delete:
+      operationId: deleteRepository
+      summary: Delete a repository
+      tags:
+          - repositories
+      parameters:
+        - $ref: '#/components/parameters/repositoryName'
+      responses:
+        '200':
+          description: OK
+        '400':
+          $ref: 'workloads-spec.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'workloads-spec.yaml#/components/responses/NotFound'
+        '500':
+          $ref: 'workloads-spec.yaml#/components/responses/InternalError'
   /repositories/search:
     get:
       operationId: searchRepositories
