@@ -29,7 +29,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Repository'
+              $ref: '#/components/schemas/RepositoryRequest'
       responses:
         '200':
           description: OK
@@ -113,7 +113,7 @@ paths:
                 title: TagsResponse
                 properties:
                   data:
-                    $ref: '#/components/schemas/Tags'
+                    $ref: '#/components/schemas/RepositoryTags'
     delete:
       operationId: deleteRepositoryTag
       summary: Delete a repository tag
@@ -179,18 +179,37 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/Repositories'
-    Repository:
+    RepositoryRequest:
       type: object
       properties:
         name:
           type: string
+    Repository:
+      type: object
+      properties:
+        repository:
+          type: string
+        registry:
+          type: string
     Repositories:
       type: array
       items:
-        type: string
-    Tags:
+        type: object
+        title: RegistryRepositories
+        properties:
+          registry:
+            type: string
+          repositories:
+            type: array
+            items:
+              type: string
+    RepositoryTags:
       type: object
       properties:
+        registry:
+          type: string
+        repository:
+          type: string
         tags:
           type: array
           items:
