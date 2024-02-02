@@ -35,6 +35,8 @@ components:
           type: string
         domain:
           type: string
+        namespace:
+          type: string
         logsUrl:
           type: string
         metricsUrl:
