@@ -6,12 +6,6 @@ servers:
   - url: /v1alpha1
 tags:
   - name: web-accesses
-security:
-  - OrganizationId: []
-  - OrganizationName: []
-  - UserId: []
-  - Username: []
-  - GivenName: []
 paths:
   /web-accesses:
     get:

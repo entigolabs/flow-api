@@ -6,12 +6,6 @@ servers:
   - url: /v1alpha1
 tags:
   - name: repositories
-security:
-  - OrganizationId: []
-  - OrganizationName: []
-  - UserId: []
-  - Username: []
-  - GivenName: []
 paths:
   /repositories:
     get:

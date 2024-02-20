@@ -13,7 +13,6 @@ kubectl create clusterrolebinding provider-kubernetes-admin-binding --clusterrol
 ```
 3. Install the k8s-provider-config `kubectl apply -f k8s-provider/k8s-provider-config.yaml`
 4. Install necessary functions
-   * Go templating `kubectl apply -f functions/function-go-templating.yaml`
    * Auto-ready `kubectl apply -f functions/function-auto-ready.yaml`
 5. Install the xrd `kubectl apply -f webapp-xrd.yaml`
 6. Make sure the xrd reaches ready state `kubectl get xrd`

@@ -6,12 +6,6 @@ servers:
   - url: /v1alpha1
 tags:
   - name: resource-groups
-security:
-  - OrganizationId: []
-  - OrganizationName: []
-  - UserId: []
-  - Username: []
-  - GivenName: []
 paths:
   /resource-groups:
     get:
