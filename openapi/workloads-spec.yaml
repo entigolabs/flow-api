@@ -337,8 +337,10 @@ components:
                     properties:
                       cpu:
                         type: number
+                        format: float
                       ram:
                         type: number
+                        format: float
               services:
                 type: array
                 items:
