@@ -185,6 +185,27 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/WorkloadVersions'
+  /workloads/{name}/events:
+    get:
+      operationId: getWorkloadEvents
+      summary: Get a list of workload events
+      tags:
+        - workloads
+      parameters:
+        - $ref: '#/components/parameters/workloadName'
+        - $ref: '#/components/parameters/startTimestamp'
+        - $ref: '#/components/parameters/endTimestamp'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: WorkloadEventsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkloadEvents'
   /workloads/{name}/deployment:
     get:
       operationId: getWorkloadDeployment
@@ -213,6 +234,20 @@ components:
       required: true
       schema:
         $ref: '#/components/schemas/Name'
+    startTimestamp:
+      name: start
+      in: query
+      required: true
+      description: Start timestamp
+      schema:
+        $ref: '#/components/schemas/Timestamp'
+    endTimestamp:
+      name: end
+      in: query
+      required: false
+      description: End timestamp
+      schema:
+        $ref: '#/components/schemas/Timestamp'
   responses:
     BadRequest:
       description: Bad request
@@ -250,6 +285,9 @@ components:
                 type: string
     Name:
       type: string
+    Timestamp:
+      type: string
+      format: date-time
     Status:
       type: string
       enum: [ 'Running', 'InProgress', 'Error', 'Stopped', 'Terminating' ]
@@ -517,6 +555,18 @@ components:
             type: string
           spec:
             $ref: '#/components/schemas/WorkloadSpec'
+    WorkloadEvents:
+      type: array
+      items:
+        type: object
+        title: WorkloadEvent
+        properties:
+          type:
+            type: string
+            enum: [ 'DEPLOYMENT' ]
+          time:
+            type: string
+            format: date-time
     WorkloadDeployment:
       type: object
       properties:
