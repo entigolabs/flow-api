@@ -349,55 +349,70 @@ components:
           type: array
           items:
             type: string
+        initContainers:
+          type: array
+          items:
+              $ref: '#/components/schemas/InitContainer'
         containers:
           type: array
           items:
-            type: object
-            title: Container
-            properties:
-              name:
-                type: string
-              registry:
-                type: string
-              repository:
-                type: string
-              tag:
-                type: string
-              command:
-                type: string
-              exposedPort:
-                type: string
-              resources:
-                type: object
-                title: ContainerResources
-                properties:
-                  limits:
-                    type: object
-                    title: ResourceLimits
-                    properties:
-                      cpu:
-                        type: number
-                        format: float
-                      ram:
-                        type: number
-                        format: float
-              services:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Service'
-              environment:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Environment'
-              livenessProbe:
-                description: The kubelet uses liveness probes to know when to restart a container.
-                $ref: '#/components/schemas/Probe'
-              readinessProbe:
-                description: The kubelet uses readiness probes to know when a container is ready to start accepting traffic.
-                $ref: '#/components/schemas/Probe'
-              startupProbe:
-                description: The kubelet uses startup probes to know when a container application has started.
-                $ref: '#/components/schemas/Probe'
+            $ref: '#/components/schemas/Container'
+    InitContainer:
+      type: object
+      required:
+        - name
+        - registry
+        - repository
+        - tag
+      properties:
+        name:
+          type: string
+        registry:
+          type: string
+        repository:
+          type: string
+        tag:
+          type: string
+        command:
+          type: string
+        resources:
+          type: object
+          title: ContainerResources
+          properties:
+            limits:
+              type: object
+              title: ResourceLimits
+              properties:
+                cpu:
+                  type: number
+                  format: float
+                ram:
+                  type: number
+                  format: float
+        environment:
+          type: array
+          items:
+            $ref: '#/components/schemas/Environment'
+        livenessProbe:
+          description: The kubelet uses liveness probes to know when to restart a container.
+          $ref: '#/components/schemas/Probe'
+        readinessProbe:
+          description: The kubelet uses readiness probes to know when a container is ready to start accepting traffic.
+          $ref: '#/components/schemas/Probe'
+        startupProbe:
+          description: The kubelet uses startup probes to know when a container application has started.
+          $ref: '#/components/schemas/Probe'
+    Container:
+      allOf:
+        - $ref: '#/components/schemas/InitContainer'
+        - type: object
+          properties:
+            services:
+              type: array
+              items:
+                $ref: '#/components/schemas/Service'
+            exposedPort:
+              type: string
     CronJobSpec:
       allOf:
         - $ref: '#/components/schemas/PodSpec'
