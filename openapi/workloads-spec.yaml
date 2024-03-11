@@ -374,7 +374,9 @@ components:
         tag:
           type: string
         command:
-          type: string
+          type: array
+          items:
+            type: string
         resources:
           type: object
           title: ContainerResources
