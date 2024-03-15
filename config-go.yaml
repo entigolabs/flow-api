@@ -18,3 +18,4 @@ gitRepoId: developer_portal_cli_sdk
 
 additionalProperties:
   useOneOfDiscriminatorLookup: true
+  disallowAdditionalPropertiesIfNotPresent: false
