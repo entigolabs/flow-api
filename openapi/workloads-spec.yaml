@@ -341,7 +341,7 @@ components:
           type: integer
           format: int32
           default: 1
-          min: 1
+          minimum: 1
         restartPolicy:
           type: string
           default: 'Always'
@@ -477,8 +477,8 @@ components:
         port:
           type: integer
           format: int32
-          min: 1
-          max: 65535
+          minimum: 1
+          maximum: 65535
         protocol:
           type: string
           enum: [ 'TCP', 'SCTP', 'UDP', 'GRPC' ]
@@ -503,32 +503,32 @@ components:
         initialDelaySeconds:
           type: integer
           format: int32
-          min: 0
+          minimum: 0
           default: 0
         periodSeconds:
           type: integer
           format: int32
-          min: 1
+          minimum: 1
           default: 10
         timeoutSeconds:
           type: integer
           format: int32
-          min: 1
+          minimum: 1
           default: 1
         successThreshold:
           type: integer
           format: int32
-          min: 1
+          minimum: 1
           default: 1
         failureThreshold:
           type: integer
           format: int32
-          min: 1
+          minimum: 1
           default: 3
         terminationGracePeriodSeconds:
           type: integer
           format: int32
-          min: 1
+          minimum: 1
           default: 30
     WorkloadPods:
       type: array

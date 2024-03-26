@@ -32,3 +32,5 @@ additionalProperties:
   apiPackage: com.entigo.devportal.api.spec.controller
   modelPackage: com.entigo.devportal.api.spec.entity
   packageName: com.entigo.devportal.api.spec
+  useBeanValidation: true
+  performBeanValidation: true
