@@ -185,6 +185,25 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/WorkloadVersions'
+  /workloads/{name}/resource-versions:
+    get:
+      operationId: getResourceVersions
+      summary: Get a list of resource versions
+      tags:
+        - workloads
+      parameters:
+        - $ref: '#/components/parameters/workloadName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: ResourceVersionsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ResourceVersions'
   /workloads/{name}/events:
     get:
       operationId: getWorkloadEvents
@@ -574,6 +593,20 @@ components:
             type: string
           spec:
             $ref: '#/components/schemas/WorkloadSpec'
+    ResourceVersions:
+      type: array
+      items:
+        type: object
+        title: ResourceVersion
+        properties:
+          version:
+            type: string
+          createdAt:
+            type: string
+            format: date-time
+          modifiedBy:
+            type: string
+          spec: {}
     WorkloadEvents:
       type: array
       items:

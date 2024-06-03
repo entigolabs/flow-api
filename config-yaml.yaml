@@ -1,0 +1,10 @@
+inputSpec: ./out/openapi.json
+outputDir: ./out/openapi
+generatorName: openapi-yaml
+
+globalProperties:
+  verbose: false
+  apiDocs: false
+  modelDocs: false
+  apiTests: false
+  modelTests: false
