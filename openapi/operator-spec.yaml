@@ -1,0 +1,79 @@
+openapi: 3.0.3
+info:
+  title: Entigo Flow Organizations
+  version: 1.0.0
+tags:
+  - name: operator
+paths:
+  /operator/v1alpha1/organizations:
+    get:
+      operationId: getOrganizations
+      summary: Get a list of organizations
+      tags:
+        - operator
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OrganizationsResponse
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Organization'
+  /operator/v1alpha1/organizations/{name}/namespaces:
+    get:
+      operationId: getOrganizationNamespaces
+      summary: Get a list of namespaces for an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OrganizationNamespacesResponse
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkspaceNamespaces'
+components:
+  parameters:
+    organizationName:
+      name: name
+      in: path
+      description: Organization name
+      required: true
+      schema:
+        type: string
+  schemas:
+    Organization:
+      type: object
+      required:
+        - name
+        - orgId
+      properties:
+        orgId:
+          type: string
+        name:
+          type: string
+    WorkspaceNamespaces:
+      type: object
+      required:
+        - workspace
+        - namespaces
+      properties:
+        workspace:
+          type: string
+        namespaces:
+          type: array
+          items:
+            type: string

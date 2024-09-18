@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: Entigo Flow Events
+  version: 1.0.0
+tags:
+  - name: events
+paths:
+  /v1alpha1/namespaces/{namespace}/workloads/{name}/events:
+    get:
+      operationId: getWorkloadEvents
+      summary: Get a list of workload events
+      tags:
+        - events
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/namespace'
+        - $ref: '#/components/parameters/workloadName'
+        - $ref: '#/components/parameters/startTimestamp'
+        - $ref: '#/components/parameters/endTimestamp'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: WorkloadEventsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkloadEvents'
+    post:
+      operationId: addWorkloadEvent
+      summary: Add a new workload event
+      tags:
+        - events
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/namespace'
+        - $ref: '#/components/parameters/workloadName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkloadEvent'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: WorkloadEventResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkloadEvent'
+components:
+  parameters:
+    organization:
+      name: Entigo-Org
+      in: header
+      description: Organization name
+      required: true
+      schema:
+        type: string
+    resourceWorkspace:
+      name: Entigo-Workspace
+      in: header
+      description: Resource workspace name
+      required: true
+      schema:
+        type: string
+    namespace:
+      name: namespace
+      in: path
+      description: Workload namespace
+      required: true
+      schema:
+        type: string
+    workloadName:
+      name: name
+      in: path
+      description: Workload name
+      required: true
+      schema:
+        type: string
+    startTimestamp:
+      name: start
+      in: query
+      required: true
+      description: Start timestamp
+      schema:
+        type: string
+        format: date-time
+    endTimestamp:
+      name: end
+      in: query
+      required: false
+      description: End timestamp
+      schema:
+        type: string
+        format: date-time
+  schemas:
+    WorkloadEvents:
+      type: array
+      items:
+        $ref: '#/components/schemas/WorkloadEvent'
+    WorkloadEvent:
+      type: object
+      required:
+        - resourceId
+        - type
+        - message
+        - createdAt
+      properties:
+        resourceId:
+          type: string
+        type:
+          type: string
+          enum:
+            - DEPLOYMENT
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time

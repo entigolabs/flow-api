@@ -1,0 +1,483 @@
+openapi: 3.0.3
+info:
+  title: Entigo Flow oci
+  version: 1.0.0
+tags:
+  - name: oci
+paths:
+  /v1alpha1/repositories:
+    get:
+      operationId: getRepositories
+      summary: Get a list of repositories
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoriesResponse'
+    post:
+      operationId: createRepository
+      summary: Create a new repository
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepositoryEntity'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: CreateRepositoryResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RepositoryEntity'
+  /v1alpha1/repositories/search:
+    get:
+      operationId: searchRepositories
+      summary: Search for a repository
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/searchQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoriesResponse'
+  /v1alpha1/repositories/tags:
+    get:
+      operationId: getRepositoryTags
+      summary: Get a list of repository tags
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+        - $ref: '#/components/parameters/repositoryName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: TagsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RepositoryTags'
+  /v1alpha1/repositories/tags/image:
+    post:
+      operationId: getRepositoryTagImage
+      summary: Get a repository tag image details
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepositoryTagEntity'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: TagImageResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RepositoryTagImage'
+  /v1alpha1/registries:
+    get:
+      operationId: getRegistry
+      summary: Get a registry
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+        - $ref: '#/components/parameters/registryType'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RegistryResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RegistryEntity'
+  /v1alpha1/registries/{registryId}/imported-at:
+    put:
+      operationId: updateRegistryImportedAt
+      summary: Update the imported at timestamp of a registry
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/registryId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RegistryResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RegistryEntity'
+  /v1alpha1/registries/{registryId}/images:
+    post:
+      operationId: addRepositoryImage
+      summary: Add a repository image
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/registryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepositoryImageEntity'
+      responses:
+        '200':
+          description: OK
+    delete:
+      operationId: deleteRepositoryImage
+      summary: Delete a repository image
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/registryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteRepositoryImage'
+      responses:
+        '200':
+          description: OK
+  /v1alpha1/repositories/tags/image-architectures:
+    post:
+      operationId: getRepositoryTagImageArchitectures
+      summary: Get a repository tag image architectures
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepositoryTagsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: TagImageResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MultiArchImages'
+components:
+  parameters:
+    organization:
+      name: Entigo-Org
+      in: header
+      description: Organization name
+      required: true
+      schema:
+        type: string
+    resourceWorkspace:
+      name: Entigo-Workspace
+      in: header
+      description: Resource workspace name
+      required: true
+      schema:
+        type: string
+    repositoryName:
+      name: name
+      in: query
+      description: Repository name
+      required: true
+      schema:
+        type: string
+    searchQuery:
+      name: query
+      in: query
+      required: true
+      description: Search query
+      schema:
+        type: string
+    registryUri:
+      name: registryUri
+      in: query
+      description: Registry uri
+      required: true
+      schema:
+        type: string
+    registryType:
+      name: registryType
+      in: query
+      description: Registry type
+      required: true
+      schema:
+        $ref: '#/components/schemas/RegistryType'
+    registryId:
+      name: registryId
+      in: path
+      description: Registry ID
+      required: true
+      schema:
+        type: string
+  schemas:
+    RepositoryEntity:
+      type: object
+      required:
+        - name
+      properties:
+        repositoryId:
+          type: string
+        name:
+          type: string
+    RepositoriesResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Repositories'
+    Repositories:
+      type: array
+      items:
+        $ref: '#/components/schemas/RegistryRepository'
+    RegistryRepository:
+      type: object
+      required:
+        - registry
+        - repositories
+      properties:
+        registry:
+          type: string
+        repositories:
+          type: array
+          items:
+            type: string
+    RepositoryTags:
+      type: object
+      required:
+        - registry
+        - repository
+        - tags
+      properties:
+        registry:
+          type: string
+        repository:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositoryTagsEntity'
+    RepositoryTagsEntity:
+      type: object
+      title: Tag
+      required:
+        - tag
+        - updatedAt
+      properties:
+        tag:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    RepositoryTagsRequest:
+      type: array
+      items:
+        $ref: '#/components/schemas/RepositoryTagEntity'
+    RepositoryTagEntity:
+      type: object
+      required:
+        - repository
+        - tag
+      properties:
+        repository:
+          type: string
+        tag:
+          type: string
+    RepositoryTagImage:
+      type: object
+      properties:
+        env:
+          type: object
+          additionalProperties:
+            type: string
+        command:
+          type: array
+          items:
+            type: string
+        entrypoint:
+          type: array
+          items:
+            type: string
+        volumes:
+          type: array
+          items:
+            type: string
+        exposedPorts:
+          type: array
+          items:
+            type: string
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+    RegistryEntity:
+      type: object
+      required:
+        - name
+        - type
+        - uri
+      properties:
+        registryId:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/RegistryType'
+        uri:
+          type: string
+        importedAt:
+          type: string
+          format: date-time
+    RegistryType:
+      type: string
+      enum:
+        - ECR
+    RepositoryImageEntity:
+      type: object
+      required:
+        - name
+        - tags
+      properties:
+        name:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositoryImageTag'
+    RepositoryImageTag:
+      type: object
+      required:
+        - tag
+        - updatedAt
+        - images
+      properties:
+        name:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        images:
+            type: array
+            items:
+                $ref: '#/components/schemas/ImageEntity'
+    ImageEntity:
+      type: object
+      required:
+        - digest
+        - pushedAt
+        - manifest
+        - blobs
+      properties:
+        digest:
+          type: string
+        pushedAt:
+          type: string
+          format: date-time
+        manifest:
+          type: object
+          additionalProperties: true
+        blobs:
+          type: object
+          additionalProperties: true
+    DeleteRepositoryImage:
+      type: object
+      required:
+        - dockerImage
+      properties:
+        dockerImage:
+          $ref: '#/components/schemas/DockerImage'
+        repositoryImage:
+          $ref: '#/components/schemas/RepositoryImageEntity'
+    DockerImage:
+      type: object
+      required:
+        - name
+        - tag
+      properties:
+        name:
+          type: string
+        tag:
+          type: string
+        digest:
+          type: string
+        architecture:
+          type: string
+        os:
+          type: string
+    MultiArchImages:
+      type: object
+      required:
+        - repositoryTags
+      properties:
+        repositoryTags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositoryTagArch'
+    RepositoryTagArch:
+      type: object
+      required:
+        - repository
+        - tag
+        - architectures
+      properties:
+        repository:
+          type: string
+        tag:
+          type: string
+        architectures:
+          type: array
+          items:
+            type: string

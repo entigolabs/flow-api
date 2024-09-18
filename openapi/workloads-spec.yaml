@@ -1,197 +1,20 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
-  title: Entigo Flow Workloads
+  title: Entigo Flow Versions
   version: 1.0.0
-servers:
-  - url: /v1alpha1
 tags:
   - name: workloads
 paths:
-  /workloads:
-    get:
-      operationId: getWorkloads
-      summary: Get list of workloads
-      tags:
-        - workloads
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                title: WorkloadsResponse
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Workloads'
-    post:
-      operationId: createWorkload
-      summary: Create a new workload
-      tags:
-        - workloads
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Workload'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WorkloadResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalError'
-  /workloads/types:
-    get:
-      operationId: getWorkloadTypes
-      summary: Get list of workload types
-      tags:
-        - workloads
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                title: WorkloadKindsResponse
-                properties:
-                  data:
-                    type: array
-                    title: WorkloadKinds
-                    items:
-                      $ref: '#/components/schemas/WorkloadKind'
-  /workloads/{name}:
-    put:
-      operationId: updateWorkload
-      summary: Update a workload
-      tags:
-        - workloads
-      parameters:
-        - $ref: '#/components/parameters/workloadName'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Workload'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WorkloadResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalError'
-    get:
-      operationId: getWorkload
-      summary: Get workload
-      tags:
-        - workloads
-      parameters:
-        - $ref: '#/components/parameters/workloadName'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WorkloadResponse'
-    delete:
-      operationId: deleteWorkload
-      summary: Delete workload
-      tags:
-        - workloads
-      parameters:
-        - $ref: '#/components/parameters/workloadName'
-      responses:
-        '200':
-          description: OK
-  /workloads/{name}/deploy:
-    post:
-      operationId: deployWorkload
-      summary: Deploy workload
-      tags:
-        - workloads
-      parameters:
-        - $ref: '#/components/parameters/workloadName'
-      responses:
-        '200':
-          description: OK
-  /workloads/{name}/details:
-    get:
-      operationId: getWorkloadDetails
-      summary: Get workload info and status
-      tags:
-        - workloads
-      parameters:
-        - $ref: '#/components/parameters/workloadName'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                title: WorkloadDetailsResponse
-                properties:
-                  data:
-                    $ref: '#/components/schemas/WorkloadDetails'
-  /workloads/{name}/pods:
-    get:
-      operationId: getWorkloadPods
-      summary: Get a list of workload pods
-      tags:
-        - workloads
-      parameters:
-        - $ref: '#/components/parameters/workloadName'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                title: WorkloadPodsResponse
-                properties:
-                  data:
-                    $ref: '#/components/schemas/WorkloadPods'
-  /workloads/{name}/versions:
-    get:
-      operationId: getWorkloadVersions
-      summary: Get a list of workload versions
-      tags:
-        - workloads
-      parameters:
-        - $ref: '#/components/parameters/workloadName'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                title: WorkloadVersionsResponse
-                properties:
-                  data:
-                    $ref: '#/components/schemas/WorkloadVersions'
-  /workloads/{name}/resource-versions:
+  /v1alpha1/namespaces/{namespace}/workloads/{name}/resource-versions:
     get:
       operationId: getResourceVersions
       summary: Get a list of resource versions
       tags:
         - workloads
       parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/namespace'
         - $ref: '#/components/parameters/workloadName'
       responses:
         '200':
@@ -204,16 +27,22 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/ResourceVersions'
-  /workloads/{name}/events:
-    get:
-      operationId: getWorkloadEvents
-      summary: Get a list of workload events
+    post:
+      operationId: addWorkloadVersion
+      summary: Add a new version of a workload
       tags:
         - workloads
       parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/namespace'
         - $ref: '#/components/parameters/workloadName'
-        - $ref: '#/components/parameters/startTimestamp'
-        - $ref: '#/components/parameters/endTimestamp'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkloadVersionEntity'
       responses:
         '200':
           description: OK
@@ -221,413 +50,126 @@ paths:
             application/json:
               schema:
                 type: object
-                title: WorkloadEventsResponse
+                title: ResourceVersionResponse
                 properties:
                   data:
-                    $ref: '#/components/schemas/WorkloadEvents'
-  /workloads/{name}/deployment:
-    get:
-      operationId: getWorkloadDeployment
-      summary: Get a workload deployment
+                    $ref: '#/components/schemas/ResourceVersionResponse'
+  /v1alpha1/namespaces/{namespace}/workloads/{name}:
+    delete:
+      operationId: deleteWorkload
+      summary: Delete a workload
       tags:
         - workloads
       parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/namespace'
         - $ref: '#/components/parameters/workloadName'
       responses:
         '200':
           description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                title: WorkloadDeploymentResponse
-                properties:
-                  data:
-                    $ref: '#/components/schemas/WorkloadDeployment'
 components:
   parameters:
+    organization:
+      name: Entigo-Org
+      in: header
+      description: Organization name
+      required: true
+      schema:
+        type: string
+    resourceWorkspace:
+      name: Entigo-Workspace
+      in: header
+      description: Resource workspace name
+      required: true
+      schema:
+        type: string
+    namespace:
+      name: namespace
+      in: path
+      description: Workload namespace
+      required: true
+      schema:
+        type: string
     workloadName:
       name: name
       in: path
       description: Workload name
       required: true
       schema:
-        $ref: '#/components/schemas/Name'
-    startTimestamp:
-      name: start
-      in: query
-      required: true
-      description: Start timestamp
-      schema:
-        $ref: '#/components/schemas/Timestamp'
-    endTimestamp:
-      name: end
-      in: query
-      required: false
-      description: End timestamp
-      schema:
-        $ref: '#/components/schemas/Timestamp'
-  responses:
-    BadRequest:
-      description: Bad request
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Errors'
-    InternalError:
-      description: Internal error
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Errors'
-    NotFound:
-      description: Not found
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Errors'
+        type: string
   schemas:
-    Errors:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            type: object
-            title: ErrorMessage
-            properties:
-              field:
-                type: string
-              code:
-                type: string
-              message:
-                type: string
-    Name:
-      type: string
-    Timestamp:
-      type: string
-      format: date-time
-    Status:
-      type: string
-      enum: [ 'Running', 'InProgress', 'Error', 'Stopped', 'Terminating' ]
-    WorkloadResponse:
-      type: object
-      properties:
-        data:
-          $ref: '#/components/schemas/Workload'
-    Workloads:
+    ResourceVersions:
       type: array
       items:
-        type: object
-        title: WorkloadList
-        properties:
-          name:
-            type: string
-          version:
-            type: string
-          apiVersion:
-            type: string
-          kind:
-            $ref: '#/components/schemas/WorkloadKind'
-          status:
-            $ref: '#/components/schemas/Status'
-    WorkloadDetails:
+        $ref: '#/components/schemas/ResourceVersionEntity'
+    ResourceVersionEntity:
       type: object
+      required:
+        - version
+        - createdAt
+        - modifiedBy
+        - spec
       properties:
-        status:
-          $ref: '#/components/schemas/Status'
-        urls:
-          type: array
-          items:
-            type: string
         version:
           type: string
-        deployedVersion:
-          type: string
-        modifiedAt:
+        createdAt:
           type: string
           format: date-time
         modifiedBy:
           type: string
-    PodSpec:
-      type: object
-      required:
-        - kind
-      properties:
-        kind:
-          type: string
-        replicas:
-          type: integer
-          format: int32
-          default: 1
-          minimum: 1
-        restartPolicy:
-          type: string
-          default: 'Always'
-        imagePullSecrets:
-          type: array
-          items:
-            type: string
-        initContainers:
-          type: array
-          items:
-              $ref: '#/components/schemas/InitContainer'
-        containers:
-          type: array
-          items:
-            $ref: '#/components/schemas/Container'
-    InitContainer:
-      type: object
-      required:
-        - name
-        - registry
-        - repository
-        - tag
-      properties:
-        name:
-          type: string
-        registry:
-          type: string
-        repository:
-          type: string
-        tag:
-          type: string
-        command:
-          type: array
-          items:
-            type: string
-        resources:
+        spec:
           type: object
-          title: ContainerResources
-          properties:
-            limits:
-              type: object
-              title: ResourceLimits
-              properties:
-                cpu:
-                  type: number
-                  format: float
-                ram:
-                  type: number
-                  format: float
-        environment:
-          type: array
-          items:
-            $ref: '#/components/schemas/Environment'
-        livenessProbe:
-          description: The kubelet uses liveness probes to know when to restart a container.
-          $ref: '#/components/schemas/Probe'
-        readinessProbe:
-          description: The kubelet uses readiness probes to know when a container is ready to start accepting traffic.
-          $ref: '#/components/schemas/Probe'
-        startupProbe:
-          description: The kubelet uses startup probes to know when a container application has started.
-          $ref: '#/components/schemas/Probe'
-    Container:
-      allOf:
-        - $ref: '#/components/schemas/InitContainer'
-        - type: object
-          properties:
-            services:
-              type: array
-              items:
-                $ref: '#/components/schemas/Service'
-            exposedPort:
-              type: string
-    CronJobSpec:
-      allOf:
-        - $ref: '#/components/schemas/PodSpec'
-        - type: object
-          properties:
-            schedule:
-              type: string
-            concurrencyPolicy:
-              type: string
-              enum: [ 'Allow', 'Forbid', 'Replace' ]
-              default: 'Allow'
-    WorkloadKind:
-      type: string
-      enum: [ 'WebApp', 'CronJob' ]
-    Workload:
+          additionalProperties: true
+    WorkloadVersionEntity:
       type: object
       required:
         - apiVersion
         - kind
+        - createdBy
         - metadata
         - spec
       properties:
         apiVersion:
           type: string
         kind:
-          $ref: '#/components/schemas/WorkloadKind'
+          type: string
+        createdBy:
+          type: string
         metadata:
-          type: object
-          required:
-            - name
-          properties:
-            name:
-              type: string
-            namespace:
-              type: string
-            labels:
-              type: object
-              additionalProperties:
-                type: string
-            annotations:
-              type: object
-              additionalProperties:
-                type: string
+          $ref: '#/components/schemas/Metadata'
         spec:
-          $ref: '#/components/schemas/WorkloadSpec'
-    WorkloadSpec:
-      oneOf:
-        - $ref: '#/components/schemas/PodSpec'
-        - $ref: '#/components/schemas/CronJobSpec'
-      discriminator:
-        propertyName: kind
-        mapping:
-          WebApp: '#/components/schemas/PodSpec'
-          CronJob: '#/components/schemas/CronJobSpec'
-    Service:
+          type: object
+          additionalProperties: true
+    Metadata:
       type: object
+      required:
+        - name
+        - creationTimestamp
       properties:
         name:
           type: string
-        port:
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 65535
-        protocol:
-          type: string
-          enum: [ 'TCP', 'SCTP', 'UDP', 'GRPC' ]
-          default: 'TCP'
-    Environment:
-      type: object
-      properties:
-        name:
-          type: string
-        value:
-          type: string
-        secret:
-          type: boolean
-          default: false
-    Probe:
-      type: object
-      properties:
-        path:
-          type: string
-        port:
-          type: string
-        initialDelaySeconds:
-          type: integer
-          format: int32
-          minimum: 0
-          default: 0
-        periodSeconds:
-          type: integer
-          format: int32
-          minimum: 1
-          default: 10
-        timeoutSeconds:
-          type: integer
-          format: int32
-          minimum: 1
-          default: 1
-        successThreshold:
-          type: integer
-          format: int32
-          minimum: 1
-          default: 1
-        failureThreshold:
-          type: integer
-          format: int32
-          minimum: 1
-          default: 3
-        terminationGracePeriodSeconds:
-          type: integer
-          format: int32
-          minimum: 1
-          default: 30
-    WorkloadPods:
-      type: array
-      items:
-        type: object
-        title: WorkloadPod
-        properties:
-          name:
-            type: string
-          createdAt:
-            type: string
-            format: date-time
-          containers:
-            type: array
-            items:
-              $ref: '#/components/schemas/ContainerStatus'
-    ContainerStatus:
-      type: object
-      properties:
-        name:
-          type: string
-        image:
-          type: string
-        restarts:
-          type: integer
-          format: int32
-        status:
-          $ref: '#/components/schemas/Status'
-        reason:
-          type: string
-    WorkloadVersions:
-      type: array
-      items:
-        type: object
-        title: WorkloadVersion
-        properties:
-          version:
-            type: string
-          createdAt:
-            type: string
-            format: date-time
-          modifiedBy:
-            type: string
-          spec:
-            $ref: '#/components/schemas/WorkloadSpec'
-    ResourceVersions:
-      type: array
-      items:
-        type: object
-        title: ResourceVersion
-        properties:
-          version:
-            type: string
-          createdAt:
-            type: string
-            format: date-time
-          modifiedBy:
-            type: string
-          spec: {}
-    WorkloadEvents:
-      type: array
-      items:
-        type: object
-        title: WorkloadEvent
-        properties:
-          type:
-            type: string
-            enum: [ 'DEPLOYMENT' ]
-          time:
-            type: string
-            format: date-time
-    WorkloadDeployment:
-      type: object
-      properties:
-        version:
-          type: string
-        modifiedAt:
+        creationTimestamp:
           type: string
           format: date-time
-        modifiedBy:
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+        annotations:
+          type: object
+          additionalProperties:
+            type: string
+    ResourceVersionResponse:
+      type: object
+      required:
+        - resourceId
+        - resourceVersionId
+        - version
+      properties:
+        resourceId:
           type: string
-        spec:
-          $ref: '#/components/schemas/WorkloadSpec'
+        resourceVersionId:
+          type: string
+        version:
+          type: integer
