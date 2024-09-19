@@ -142,6 +142,8 @@ paths:
       tags:
         - oci
       parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
         - $ref: '#/components/parameters/registryId'
       responses:
         '200':
@@ -161,6 +163,8 @@ paths:
       tags:
         - oci
       parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
         - $ref: '#/components/parameters/registryId'
       requestBody:
         required: true
@@ -177,6 +181,8 @@ paths:
       tags:
         - oci
       parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
         - $ref: '#/components/parameters/registryId'
       requestBody:
         required: true
@@ -201,7 +207,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RepositoryTagsRequest'
+              $ref: '#/components/schemas/RegistryTagsRequest'
       responses:
         '200':
           description: OK
@@ -322,10 +328,22 @@ components:
         updatedAt:
           type: string
           format: date-time
-    RepositoryTagsRequest:
+    RegistryTagsRequest:
       type: array
       items:
-        $ref: '#/components/schemas/RepositoryTagEntity'
+        $ref: '#/components/schemas/RegistryRepositoryTags'
+    RegistryRepositoryTags:
+      type: object
+      required:
+        - registry
+        - repositoryTags
+      properties:
+        registry:
+          type: string
+        repositoryTags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositoryTagEntity'
     RepositoryTagEntity:
       type: object
       required:
@@ -410,9 +428,9 @@ components:
           type: string
           format: date-time
         images:
-            type: array
-            items:
-                $ref: '#/components/schemas/ImageEntity'
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageEntity'
     ImageEntity:
       type: object
       required:
@@ -460,8 +478,20 @@ components:
     MultiArchImages:
       type: object
       required:
+        - registryRepositoryTags
+      properties:
+        registryRepositoryTags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistryRepositoryTagArch'
+    RegistryRepositoryTagArch:
+      type: object
+      required:
+        - registry
         - repositoryTags
       properties:
+        registry:
+          type: string
         repositoryTags:
           type: array
           items:
