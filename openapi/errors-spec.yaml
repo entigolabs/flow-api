@@ -1,25 +1,13 @@
 openapi: 3.0.3
 info:
-  title: Entigo Flow errors
+  title: Entigo Flow
   version: 1.0.0
 tags:
   - name: errors
 components:
   responses:
-    BadRequest:
-      description: Bad request
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Errors'
-    InternalError:
-      description: Internal error
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Errors'
-    NotFound:
-      description: Not found
+    Error:
+      description: Error response
       content:
         application/json:
           schema:
@@ -31,12 +19,16 @@ components:
         errors:
           type: array
           items:
-            type: object
-            title: ErrorMessage
-            properties:
-              field:
-                type: string
-              code:
-                type: string
-              message:
-                type: string
+            $ref: '#/components/schemas/ErrorMessage'
+    ErrorMessage:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
