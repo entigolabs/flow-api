@@ -69,9 +69,12 @@ components:
       type: object
       required:
         - workspace
+        - slug
         - namespaces
       properties:
         workspace:
+          type: string
+        slug:
           type: string
         namespaces:
           type: array
