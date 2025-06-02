@@ -56,6 +56,26 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/WorkloadEvent'
+  /v1alpha1/onboarding/events:
+    get:
+      operationId: getOnboardingEvents
+      summary: Get a list of onboarding events
+      tags:
+        - events
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/optResourceWorkspace'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OnboardingEventsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OnboardingEvents'
 components:
   parameters:
     organization:
@@ -70,6 +90,13 @@ components:
       in: header
       description: Resource workspace name
       required: true
+      schema:
+        type: string
+    optResourceWorkspace:
+      name: Entigo-Workspace
+      in: header
+      description: Resource workspace name
+      required: false
       schema:
         type: string
     namespace:
@@ -124,5 +151,32 @@ components:
         message:
           type: string
         createdAt:
+          type: string
+          format: date-time
+    OnboardingEvents:
+      type: array
+      items:
+        $ref: '#/components/schemas/OnboardingEventResponse'
+    OnboardingEventResponse:
+      type: object
+      required:
+          - organizationId
+          - posthogId
+          - event
+          - createdAt
+          - timestamp
+      properties:
+        organizationId:
+          type: string
+        resourceWorkspaceId:
+          type: string
+        posthogId:
+          type: string
+        event:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        timestamp:
           type: string
           format: date-time
