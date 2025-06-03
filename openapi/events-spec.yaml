@@ -160,17 +160,12 @@ components:
     OnboardingEventResponse:
       type: object
       required:
-          - organizationId
-          - posthogId
           - event
-          - createdAt
           - timestamp
       properties:
-        organizationId:
+        workspaceId:
           type: string
-        resourceWorkspaceId:
-          type: string
-        posthogId:
+        workspace:
           type: string
         event:
           type: string
