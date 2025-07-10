@@ -64,7 +64,7 @@ paths:
         - events
       parameters:
         - $ref: '#/components/parameters/organization'
-        - $ref: '#/components/parameters/optResourceWorkspace'
+        - $ref: '#/components/parameters/resourceWorkspace'
       responses:
         '200':
           description: OK
@@ -76,6 +76,51 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/OnboardingEvents'
+    post:
+      operationId: addOnboardingEvent
+      summary: Add a new onboarding event
+      tags:
+        - events
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingEventEntity'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OnboardingStateResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OnboardingState'
+  /v1alpha1/onboarding/state:
+    get:
+      operationId: getOnboardingState
+      summary: Get the current onboarding state
+      tags:
+        - events
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OnboardingStateResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OnboardingState'
 components:
   parameters:
     organization:
@@ -90,13 +135,6 @@ components:
       in: header
       description: Resource workspace name
       required: true
-      schema:
-        type: string
-    optResourceWorkspace:
-      name: Entigo-Workspace
-      in: header
-      description: Resource workspace name
-      required: false
       schema:
         type: string
     namespace:
@@ -160,15 +198,30 @@ components:
     OnboardingEventResponse:
       type: object
       required:
-          - event
-          - timestamp
+        - event
+        - timestamp
       properties:
-        workspaceId:
-          type: string
-        workspace:
+        username:
           type: string
         event:
           type: string
         timestamp:
           type: string
           format: date-time
+    OnboardingEventEntity:
+      type: object
+      required:
+        - username
+        - event
+      properties:
+        username:
+          type: string
+        event:
+          type: string
+    OnboardingState:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
