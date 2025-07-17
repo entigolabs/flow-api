@@ -57,28 +57,9 @@ paths:
                   data:
                     $ref: '#/components/schemas/WorkloadEvent'
   /v1alpha1/onboarding/events:
-    get:
-      operationId: getOnboardingEvents
-      summary: Get a list of onboarding events
-      tags:
-        - events
-      parameters:
-        - $ref: '#/components/parameters/organization'
-        - $ref: '#/components/parameters/resourceWorkspace'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                title: OnboardingEventsResponse
-                properties:
-                  data:
-                    $ref: '#/components/schemas/OnboardingEvents'
     post:
-      operationId: addOnboardingEvent
-      summary: Add a new onboarding event
+      operationId: addUpdateOnboardingStateByEvent
+      summary: Add or Update current onboarding state on event basis
       tags:
         - events
       parameters:
@@ -100,7 +81,7 @@ paths:
                 title: OnboardingStateResponse
                 properties:
                   data:
-                    $ref: '#/components/schemas/OnboardingState'
+                    $ref: '#/components/schemas/OnboardingStateResponse'
   /v1alpha1/onboarding/state:
     get:
       operationId: getOnboardingState
@@ -120,7 +101,7 @@ paths:
                 title: OnboardingStateResponse
                 properties:
                   data:
-                    $ref: '#/components/schemas/OnboardingState'
+                    $ref: '#/components/schemas/OnboardingStateResponse'
 components:
   parameters:
     organization:
@@ -191,23 +172,6 @@ components:
         createdAt:
           type: string
           format: date-time
-    OnboardingEvents:
-      type: array
-      items:
-        $ref: '#/components/schemas/OnboardingEventResponse'
-    OnboardingEventResponse:
-      type: object
-      required:
-        - event
-        - timestamp
-      properties:
-        username:
-          type: string
-        event:
-          type: string
-        timestamp:
-          type: string
-          format: date-time
     OnboardingEventEntity:
       type: object
       required:
@@ -218,7 +182,7 @@ components:
           type: string
         event:
           type: string
-    OnboardingState:
+    OnboardingStateResponse:
       type: object
       required:
         - state
