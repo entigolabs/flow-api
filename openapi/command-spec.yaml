@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info:
+  title: Entigo Flow Command
+  version: 1.0.0
+tags:
+  - name: command
+paths:
+  /v1alpha1/namespaces/{namespace}/secrets/{name}:
+    get:
+      operationId: getSecret
+      summary: Get
+      tags:
+        - command
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/name'
+        - $ref: '#/components/parameters/namespace'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: SecretResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SecretEntity'
+components:
+  parameters:
+    organization:
+      name: Entigo-Org
+      in: header
+      description: Organization name
+      required: true
+      schema:
+        type: string
+    resourceWorkspace:
+      name: Entigo-Workspace
+      in: header
+      description: Resource workspace name
+      required: true
+      schema:
+        type: string
+    name:
+      name: name
+      in: path
+      description: Name of the object
+      required: true
+      schema:
+        type: string
+    namespace:
+      name: namespace
+      in: path
+      description: Workload namespace
+      required: true
+      schema:
+        type: string
+  schemas:
+    SecretEntity:
+      type: object
+      required:
+        - name
+        - namespace
+        - data
+      properties:
+        name:
+          type: string
+          description: Name of the secret
+        namespace:
+          type: string
+          description: Namespace of the secret
+        data:
+          type: object
+          additionalProperties:
+            type: string
+          description: Key-value pairs of the secret data
