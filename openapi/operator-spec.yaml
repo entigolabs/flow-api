@@ -45,6 +45,211 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/WorkspaceNamespaces'
+  /operator/v1alpha1/organizations/{name}/workspaces/{workspace}:
+    post:
+      operationId: createOrganizationWorkspace
+      summary: Create a workspace for an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/workspaceName'
+      responses:
+        '204':
+          description: OK
+    delete:
+      operationId: deleteOrganizationWorkspace
+      summary: Delete a workspace from an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/workspaceName'
+      responses:
+        '204':
+          description: OK
+  /operator/v1alpha1/organizations/{name}/users:
+    get:
+      operationId: getOrganizationUsers
+      summary: Get a list of users for an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OrganizationUsersResponse
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserListEntity'
+    post:
+      operationId: addOrganizationUser
+      summary: Add a user to an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserEntity'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OrganizationUsersResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UserListEntity'
+  /operator/v1alpha1/organizations/{name}/users/{userId}:
+    delete:
+      operationId: removeOrganizationUser
+      summary: Remove a user from an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '204':
+          description: OK
+  /operator/v1alpha1/organizations/{name}/users/{userId}/activate:
+    put:
+      operationId: activateOrganizationUser
+      summary: Activate user in organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '204':
+          description: OK
+  /operator/v1alpha1/organizations/{name}/users/{userId}/deactivate:
+    put:
+      operationId: deactivateOrganizationUser
+      summary: Deactivate user in organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '204':
+          description: OK
+  /operator/v1alpha1/organizations/{name}/service-users:
+    get:
+      operationId: getOrganizationServiceUsers
+      summary: Get a list of service users for an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OrganizationServiceUsersResponse
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServiceUserListEntity'
+    post:
+      operationId: addOrganizationServiceUser
+      summary: Add a service user to an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceUserEntity'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OrganizationServiceUsersResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServiceUserListEntity'
+  /operator/v1alpha1/organizations/{name}/service-users/{userId}:
+    delete:
+      operationId: removeOrganizationServiceUser
+      summary: Remove a service user from an organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '204':
+          description: OK
+  /operator/v1alpha1/organizations/{name}/service-users/{userId}/activate:
+    put:
+      operationId: activateOrganizationServiceUser
+      summary: Activate service user in organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '204':
+          description: OK
+  /operator/v1alpha1/organizations/{name}/service-users/{userId}/deactivate:
+    put:
+      operationId: deactivateOrganizationServiceUser
+      summary: Deactivate service user in organization
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '204':
+          description: OK
+  /operator/v1alpha1/organizations/{name}/service-users/{userId}/client-secret:
+    post:
+      operationId: getNewClientSecret
+      summary: Get a new client secret for a service user
+      tags:
+        - operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: ClientSecretResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ClientSecret'
 components:
   parameters:
     organizationName:
@@ -54,6 +259,20 @@ components:
       required: true
       schema:
         type: string
+    workspaceName:
+      name: workspace
+      in: path
+      description: Workspace name
+      required: true
+      schema:
+        type: string
+    userId:
+      name: userId
+      in: path
+      description: User ID
+      required: true
+      schema:
+          type: string
   schemas:
     Organization:
       type: object
@@ -69,14 +288,85 @@ components:
       type: object
       required:
         - workspace
-        - slug
         - namespaces
       properties:
         workspace:
           type: string
         slug:
           type: string
+        workspaceId:
+          type: string
         namespaces:
           type: array
           items:
             type: string
+    UserEntity:
+      type: object
+      required:
+        - email
+        - firstName
+        - lastName
+      properties:
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+    UserListEntity:
+      type: object
+      required:
+        - userId
+        - username
+        - name
+        - email
+        - status
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+    ServiceUserEntity:
+      type: object
+      required:
+        - username
+        - name
+      properties:
+        username:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+    ServiceUserListEntity:
+      type: object
+      required:
+          - userId
+          - username
+          - name
+          - status
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+    ClientSecret:
+      type: object
+      required:
+        - clientId
+        - clientSecret
+      properties:
+        clientId:
+          type: string
+        clientSecret:
+          type: string
