@@ -113,6 +113,24 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/RepositoryTagImage'
+    delete:
+      operationId: deleteRepositoryTagImage
+      summary: Delete a repository tag image
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepositoryTagEntity'
+      responses:
+        '200':
+          description: OK
   /v1alpha1/registries:
     get:
       operationId: getRegistry
@@ -219,6 +237,27 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/MultiArchImages'
+  /v1alpha1/docker-logins:
+    get:
+      operationId: getDockerLogin
+      summary: Get credentials for docker login
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: DockerLoginResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DockerLogin'
 components:
   parameters:
     organization:
@@ -511,3 +550,19 @@ components:
           type: array
           items:
             type: string
+    DockerLogin:
+      type: object
+      required:
+        - username
+        - password
+        - uri
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        uri:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
