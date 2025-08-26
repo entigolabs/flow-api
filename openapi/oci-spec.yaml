@@ -114,8 +114,8 @@ paths:
                   data:
                     $ref: '#/components/schemas/RepositoryTagImage'
     delete:
-      operationId: deleteRepositoryTagImage
-      summary: Delete a repository tag image
+      operationId: deleteRepositoryImages
+      summary: Delete repository images
       tags:
         - oci
       parameters:
@@ -127,7 +127,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RepositoryTagEntity'
+              $ref: '#/components/schemas/DeleteImagesRequest'
       responses:
         '200':
           description: OK
@@ -153,6 +153,92 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/RegistryEntity'
+  /v1alpha1/registries/list:
+    get:
+      operationId: listRegistries
+      summary: List registries
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RegistriesResponse
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RegistryListEntity'
+  /v1alpha1/registries/metadata:
+    get:
+      operationId: getRegistryData
+      summary: Get registry metadata
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RegistryDataResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RegistryDataEntity'
+  /v1alpha1/registries/repositories:
+    get:
+      operationId: getRegistryRepositories
+      summary: Get a list of repositories in a registry
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RegistryRepositoriesResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RegistryRepositoriesList'
+  /v1alpha1/registries/repositories/images:
+    get:
+      operationId: getRepositoryImages
+      summary: Get a list of repositories with images in a registry
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryUri'
+        - $ref: '#/components/parameters/repositoryName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RepositoryImagesResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RepositoryImages'
   /v1alpha1/registries/{registryId}/imported-at:
     put:
       operationId: updateRegistryImportedAt
@@ -420,6 +506,21 @@ components:
           type: object
           additionalProperties:
             type: string
+    DeleteImagesRequest:
+      type: object
+      required:
+        - repository
+      properties:
+        repository:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        digests:
+          type: array
+          items:
+            type: string
     RegistryEntity:
       type: object
       required:
@@ -442,6 +543,107 @@ components:
       type: string
       enum:
         - ECR
+    RegistryListEntity:
+      type: object
+      required:
+        - registryId
+        - workspace
+        - name
+        - type
+        - uri
+      properties:
+        registryId:
+          type: string
+        workspace:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/RegistryType'
+        uri:
+          type: string
+    RegistryDataEntity:
+      type: object
+      required:
+        - registryId
+        - workspace
+        - name
+        - type
+        - uri
+        - repositoriesCount
+        - size
+      properties:
+        registryId:
+          type: string
+        workspace:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/RegistryType'
+        uri:
+          type: string
+        importedAt:
+          type: string
+          format: date-time
+        repositoriesCount:
+          type: integer
+        size:
+          type: integer
+          format: int64
+    RegistryRepositoriesList:
+      type: array
+      items:
+        $ref: '#/components/schemas/RegistryRepositoryEntity'
+    RegistryRepositoryEntity:
+      type: object
+      required:
+        - repositoryId
+        - name
+        - artifactsCount
+        - size
+      properties:
+        repositoryId:
+          type: string
+        name:
+          type: string
+        artifactsCount:
+          type: integer
+          format: int64
+        lastPublished:
+          type: string
+          format: date-time
+        size:
+          type: integer
+          format: int64
+    RepositoryImages:
+      type: array
+      items:
+        $ref: '#/components/schemas/RepositoryImageDetails'
+    RepositoryImageDetails:
+      type: object
+      required:
+        - digest
+        - pushedAt
+        - size
+        - architectures
+      properties:
+        digest:
+          type: string
+        architectures:
+          type: array
+          items:
+            type: string
+        pushedAt:
+          type: string
+          format: date-time
+        size:
+          type: integer
+          format: int64
+        tags:
+          type: array
+          items:
+            type: string
     RepositoryImageEntity:
       type: object
       required:
