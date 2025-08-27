@@ -199,6 +199,28 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/RegistryRepositoriesList'
+  /v1alpha1/registries/{registryId}/repositories/{repositoryId}:
+    get:
+      operationId: getRepository
+      summary: Get a repository in a registry
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryId'
+        - $ref: '#/components/parameters/repositoryId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RepositoryDataResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RepositoryDataEntity'
   /v1alpha1/registries/{registryId}/repositories/{repositoryId}/images:
     get:
       operationId: getRepositoryImages
@@ -617,6 +639,27 @@ components:
         lastPublished:
           type: string
           format: date-time
+        size:
+          type: integer
+          format: int64
+    RepositoryDataEntity:
+      type: object
+      required:
+        - repositoryId
+        - registry
+        - name
+        - artifactsCount
+        - size
+      properties:
+        repositoryId:
+          type: string
+        name:
+          type: string
+        registry:
+          type: string
+        artifactsCount:
+          type: integer
+          format: int64
         size:
           type: integer
           format: int64
