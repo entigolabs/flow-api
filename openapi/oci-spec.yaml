@@ -113,24 +113,6 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/RepositoryTagImage'
-    delete:
-      operationId: deleteRepositoryImages
-      summary: Delete repository images
-      tags:
-        - oci
-      parameters:
-        - $ref: '#/components/parameters/organization'
-        - $ref: '#/components/parameters/resourceWorkspace'
-        - $ref: '#/components/parameters/registryUri'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DeleteImagesRequest'
-      responses:
-        '200':
-          description: OK
   /v1alpha1/registries:
     get:
       operationId: getRegistry
@@ -239,6 +221,25 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/RepositoryImages'
+    delete:
+      operationId: deleteRepositoryImages
+      summary: Delete repository images
+      tags:
+        - oci
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/registryId'
+        - $ref: '#/components/parameters/repositoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteImagesRequest'
+      responses:
+        '200':
+          description: OK
   /v1alpha1/registries/{registryId}/imported-at:
     put:
       operationId: updateRegistryImportedAt
@@ -515,11 +516,7 @@ components:
             type: string
     DeleteImagesRequest:
       type: object
-      required:
-        - repository
       properties:
-        repository:
-          type: string
         tags:
           type: array
           items:
