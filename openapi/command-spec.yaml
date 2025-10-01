@@ -8,7 +8,7 @@ paths:
   /v1alpha1/namespaces/{namespace}/secrets/{name}:
     get:
       operationId: getSecret
-      summary: Get
+      summary: Get secret value
       tags:
         - command
       parameters:
@@ -27,6 +27,48 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/SecretEntity'
+  /v1alpha1/namespaces/{namespace}/db-instance/{name}/start:
+    post:
+      operationId: startDBInstance
+      summary: Start DB Instance
+      tags:
+        - command
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/name'
+        - $ref: '#/components/parameters/namespace'
+      responses:
+        '204':
+          description: OK
+  /v1alpha1/namespaces/{namespace}/db-instance/{name}/stop:
+    post:
+      operationId: stopDBInstance
+      summary: Stop DB Instance
+      tags:
+        - command
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/name'
+        - $ref: '#/components/parameters/namespace'
+      responses:
+        '204':
+          description: OK
+  /v1alpha1/namespaces/{namespace}/db-instance/{name}/reboot:
+    post:
+      operationId: rebootDBInstance
+      summary: Reboot DB Instance
+      tags:
+        - command
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/name'
+        - $ref: '#/components/parameters/namespace'
+      responses:
+        '204':
+          description: OK
 components:
   parameters:
     organization:
