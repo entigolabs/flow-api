@@ -44,10 +44,15 @@ components:
   schemas:
     ConfigTemplateNotification:
       type: object
+      required:
+        - name
+        - message_types
+        - api
       properties:
         name:
           type: string
-        messageTypes:
+          description: Name of API
+        message_types:
           type: array
           items:
             type: string
@@ -56,6 +61,10 @@ components:
           $ref: '#/components/schemas/ConfigTemplateNotificationApi'
     ConfigTemplateNotificationApi:
       type: object
+      required:
+        - url
+        - headers
+        - oauth
       properties:
         url:
           type: string
@@ -68,12 +77,17 @@ components:
           $ref: '#/components/schemas/NotificationApiOauth'
     NotificationApiOauth:
       type: object
+      required:
+        - client_id
+        - client_secret
+        - token_url
+        - scopes
       properties:
-        clientId:
+        client_id:
           type: string
-        clientSecret:
+        client_secret:
           type: string
-        tokenUrl:
+        token_url:
           type: string
           format: uri
         scopes:
