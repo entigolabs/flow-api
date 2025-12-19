@@ -94,10 +94,6 @@ jobs:
           mkdir -p out/go/flowapi/.github/workflows
           cp developer_portal_cli_sdk/.github/workflows/release.yaml out/go/flowapi/.github/workflows/release.yaml
 
-      - name: Config git
-        run: |
-          git config --unset-all http.https://github.com/.extraheader
-
       - name: Get commit information
         id: commit_info
         run: |
