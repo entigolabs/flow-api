@@ -11,6 +11,9 @@ paths:
       description: Returns configuration template
       tags:
         - infralib-operator
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
       responses:
         '200':
           description: Successfully retrieved configuration details.
@@ -23,6 +26,21 @@ paths:
         '500':
           description: Internal Server Error - Failed to fetch cluster or secret details.
 components:
+  parameters:
+    organization:
+      name: Entigo-Org
+      in: header
+      description: Organization name
+      required: true
+      schema:
+        type: string
+    resourceWorkspace:
+      name: Entigo-Workspace
+      in: header
+      description: Resource workspace name
+      required: true
+      schema:
+        type: string
   schemas:
     ConfigTemplateNotification:
       type: object
