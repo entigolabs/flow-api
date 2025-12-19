@@ -1,0 +1,64 @@
+openapi: 3.0.3
+info:
+  title: Entigo Flow Infralib Operator
+  version: 1.0.0
+tags:
+  - name: infralib-operator
+paths:
+  /infralib-operator/config/:
+    get:
+      summary: Get Configuration Template
+      description: Returns configuration template
+      tags:
+        - infralib-operator
+      responses:
+        '200':
+          description: Successfully retrieved configuration details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigTemplateNotification'
+        '401':
+          description: Unauthorized - User context not found or invalid.
+        '500':
+          description: Internal Server Error - Failed to fetch cluster or secret details.
+components:
+  schemas:
+    ConfigTemplateNotification:
+      type: object
+      properties:
+        name:
+          type: string
+        messageTypes:
+          type: array
+          items:
+            type: string
+          example: ["started", "modules", "progress", "failure", "success"]
+        api:
+          $ref: '#/components/schemas/ConfigTemplateNotificationApi'
+    ConfigTemplateNotificationApi:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+        oauth:
+          $ref: '#/components/schemas/NotificationApiOauth'
+    NotificationApiOauth:
+      type: object
+      properties:
+        clientId:
+          type: string
+        clientSecret:
+          type: string
+        tokenUrl:
+          type: string
+          format: uri
+        scopes:
+          type: array
+          items:
+            type: string
