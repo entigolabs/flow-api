@@ -97,10 +97,8 @@ jobs:
       - name: Get commit information
         id: commit_info
         run: |
-          COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-          COMMITTER_EMAIL=$(git log -1 --pretty=%ce)
-          echo "::set-output name=commit_message::$COMMIT_MESSAGE"
-          echo "::set-output name=commiter_email::$COMMITTER_EMAIL"
+          echo "commit_message=$(git log -1 --pretty=%B)" >> $GITHUB_OUTPUT
+          echo "commiter_email=$(git log -1 --pretty=%ce)" >> $GITHUB_OUTPUT
 
       - name: Push to another repository
         uses: cpina/github-action-push-to-another-repository@main
