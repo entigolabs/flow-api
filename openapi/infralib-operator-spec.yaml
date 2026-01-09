@@ -5,9 +5,10 @@ info:
 tags:
   - name: infralib-operator
 paths:
-  /infralib-operator/config/:
+  /infralib-operator/config:
     get:
       summary: Get Configuration Template
+      operationId: getConfigTemplate
       description: Returns configuration template
       tags:
         - infralib-operator
@@ -25,6 +26,30 @@ paths:
           description: Unauthorized - User context not found or invalid.
         '500':
           description: Internal Server Error - Failed to fetch cluster or secret details.
+  /infralib-operator/organizations/workspaces:
+    get:
+      summary: Get Organization Workspaces
+      operationId: getOrganizationWorkspaces
+      description: Returns list of workspaces for an organization
+      tags:
+        - infralib-operator
+      parameters:
+        - $ref: '#/components/parameters/organization'
+      responses:
+        '200':
+          description: Successfully retrieved list of workspaces.
+          content:
+            application/json:
+              schema:
+                type: object
+                title: WorkspacesResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OrganizationWorkspaces'
+        '401':
+          description: Unauthorized - User context not found or invalid.
+        '500':
+          description: Internal Server Error - Failed to fetch workspaces.
 components:
   parameters:
     organization:
@@ -94,3 +119,21 @@ components:
           type: array
           items:
             type: string
+    OrganizationWorkspaces:
+      type: array
+      items:
+        $ref: '#/components/schemas/WorkloadEntity'
+    WorkloadEntity:
+      type: object
+      required:
+        - name
+        - provider
+      properties:
+        name:
+          type: string
+        provider:
+          type: string
+        infralibVersion:
+          type: string
+        clusterVersion:
+          type: string
