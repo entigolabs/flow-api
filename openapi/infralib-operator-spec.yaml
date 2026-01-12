@@ -122,12 +122,12 @@ components:
     OrganizationWorkspaces:
       type: array
       items:
-        $ref: '#/components/schemas/WorkloadEntity'
-    WorkloadEntity:
+        $ref: '#/components/schemas/WorkspaceEntity'
+    WorkspaceEntity:
       type: object
       required:
         - name
-        - ready
+        - status
       properties:
         name:
           type: string
@@ -137,5 +137,9 @@ components:
           type: string
         clusterVersion:
           type: string
-        ready:
-          type: boolean
+        status:
+          type: string
+          enum:
+            - ready
+            - creating
+            - deleting
