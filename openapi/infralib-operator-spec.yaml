@@ -127,7 +127,7 @@ components:
       type: object
       required:
         - name
-        - provider
+        - ready
       properties:
         name:
           type: string
@@ -137,3 +137,5 @@ components:
           type: string
         clusterVersion:
           type: string
+        ready:
+          type: boolean
