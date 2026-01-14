@@ -42,8 +42,8 @@ def flatten_allOf(data):
             data[i] = flatten_allOf(data[i])
     return data
 
-with open("out/openapi.yaml", 'r') as yaml_in, open("deployment-schemav2.yaml", "w") as yaml_out:
-    component = "io.k8s.api.apps.v1.Deployment"
+with open("openapi.json", 'r') as yaml_in, open("pods.yaml", "w") as yaml_out:
+    component = "io.k8s.api.core.v1.Pod"
     data = yaml.safe_load(yaml_in)
     if not isinstance(data, dict):
         print("Error: data is not a dictionary")

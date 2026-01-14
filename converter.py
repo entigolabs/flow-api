@@ -12,9 +12,9 @@ def deep_merge(d1, d2):
             d1[k] = v
     return d1
 
-with open("openapi/workloads-spec.yaml", 'r') as yaml_in, open("cronjob-schema.yaml", "w") as yaml_out:
+with open("apps_openapiv3.json", 'r') as yaml_in, open("deployment-schemav3.yaml", "w") as yaml_out:
     component = "Workload"
-    kind = "CronJob"
+    kind = "Deployment"
     data = yaml.safe_load(yaml_in)
     if not isinstance(data, dict):
         print("Error: data is not a dictionary")
