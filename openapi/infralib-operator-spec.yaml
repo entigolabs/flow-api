@@ -21,7 +21,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ConfigTemplateNotification'
+                $ref: '#/components/schemas/ConfigTemplate'
         '401':
           description: Unauthorized - User context not found or invalid.
         '500':
@@ -67,6 +67,15 @@ components:
       schema:
         type: string
   schemas:
+    ConfigTemplate:
+      type: object
+      required:
+        - notification
+      properties:
+        notification:
+          $ref: '#/components/schemas/ConfigTemplateNotification'
+        entigoAgent:
+          $ref: '#/components/schemas/ConfigTemplateEntigoAgent'
     ConfigTemplateNotification:
       type: object
       required:
@@ -118,6 +127,35 @@ components:
         scopes:
           type: array
           items:
+            type: string
+    ConfigTemplateEntigoAgent:
+      type: object
+      required:
+        - name
+        - source
+        - inputs
+      properties:
+        name:
+          type: string
+        source:
+          type: string
+        inputs:
+          $ref: '#/components/schemas/ConfigTemplateEntigoAgentInputs'
+    ConfigTemplateEntigoAgentInputs:
+      type: object
+      required:
+        - developer-portal-agent
+      properties:
+        developer-portal-agent:
+          $ref: '#/components/schemas/ConfigTemplateEntigoAgentInput'
+    ConfigTemplateEntigoAgentInput:
+      type: object
+      required:
+        - config
+      properties:
+        config:
+          type: object
+          additionalProperties:
             type: string
     OrganizationWorkspaces:
       type: array
