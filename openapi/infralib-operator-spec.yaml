@@ -71,6 +71,7 @@ components:
       type: object
       required:
         - notification
+        - entigoAgent
       properties:
         notification:
           $ref: '#/components/schemas/ConfigTemplateNotification'
