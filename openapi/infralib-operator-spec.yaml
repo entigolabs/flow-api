@@ -50,6 +50,22 @@ paths:
           description: Unauthorized - User context not found or invalid.
         '500':
           description: Internal Server Error - Failed to fetch workspaces.
+  /infralib-operator/allowed-operations:
+    post:
+      operationId: getAllowedOperations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationsRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationsResponse'
 components:
   parameters:
     organization:
@@ -182,3 +198,29 @@ components:
             - ready
             - creating
             - deleting
+    OperationsRequest:
+      type: object
+      required:
+        - manifest
+      properties:
+        manifest:
+          type: object
+          additionalProperties: true
+          description: Kubernetes object manifest
+    OperationsResponse:
+      type: object
+      required:
+        - allowed
+      properties:
+        allowed:
+          type: array
+          items:
+            type: string
+            enum:
+              - create
+              - edit
+              - delete
+        blocked:
+          type: object
+          additionalProperties:
+            type: string
