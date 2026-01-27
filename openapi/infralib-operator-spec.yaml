@@ -52,7 +52,11 @@ paths:
           description: Internal Server Error - Failed to fetch workspaces.
   /infralib-operator/allowed-operations:
     post:
+      summary: Get Allowed Resource Operations
       operationId: getAllowedOperations
+      description: Returns allowed operations for a given resource manifest
+      tags:
+        - infralib-operator
       requestBody:
         required: true
         content:
