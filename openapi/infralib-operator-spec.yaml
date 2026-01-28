@@ -187,6 +187,7 @@ components:
       required:
         - name
         - status
+        - agentConnection
       properties:
         name:
           type: string
@@ -196,6 +197,8 @@ components:
           type: string
         clusterVersion:
           type: string
+        agentConnection:
+          type: boolean
         status:
           type: string
           enum:
