@@ -198,13 +198,30 @@ components:
         clusterVersion:
           type: string
         agentConnection:
-          type: boolean
+          $ref: '#/components/schemas/AgentConnection'
         status:
           type: string
           enum:
             - ready
             - creating
             - deleting
+    AgentConnection:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - connected
+            - disconnected
+            - inactive
+        connectedAt:
+          type: string
+          format: date-time
+        disconnectedAt:
+          type: string
+          format: date-time
     OperationsRequest:
       type: object
       required:
