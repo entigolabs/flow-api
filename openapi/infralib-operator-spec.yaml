@@ -187,12 +187,18 @@ components:
       required:
         - name
         - status
+        - mode
         - agentConnection
       properties:
         name:
           type: string
         provider:
           type: string
+        mode:
+          type: string
+          enum:
+            - observed
+            - managed
         infralibVersion:
           type: string
         clusterVersion:
