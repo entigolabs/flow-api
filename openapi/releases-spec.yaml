@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: Releases API
+  version: 1.0.0
+tags:
+  - name: releases
+paths:
+  /v1alpha1/releases:
+    get:
+      operationId: getReleasesSince
+      summary: Get list of release tags since a provided tag
+      tags:
+        - releases
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/repo'
+        - $ref: '#/components/parameters/sinceTag'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: ReleasesResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReleaseTagList'
+  /v1alpha1/releases/details:
+    get:
+      operationId: getReleaseDetailsSince
+      summary: Get detailed releases since a provided tag
+      tags:
+        - releases
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/repo'
+        - $ref: '#/components/parameters/sinceTag'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: ReleaseDetailsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReleaseDetailsList'
+  /v1alpha1/kubernetes/versions:
+    post:
+      operationId: getKubernetesVersions
+      summary: Get Kubernetes versions
+      tags:
+        - releases
+      parameters:
+        - $ref: '#/components/parameters/organization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KubernetesVersionsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: KubernetesVersionsResponse
+                properties:
+                  data:
+                    type: object
+                    additionalProperties:
+                      $ref: '#/components/schemas/KubernetesVersionsProvider'
+components:
+  parameters:
+    organization:
+      name: Entigo-Org
+      in: header
+      description: Organization name
+      required: true
+      schema:
+        type: string
+    repo:
+      name: repo
+      in: query
+      required: true
+      description: Repository in owner/repo format
+      schema:
+        type: string
+    sinceTag:
+      name: since
+      in: query
+      required: true
+      description: Release tag to start from (exclusive)
+      schema:
+        type: string
+  schemas:
+    ReleaseTagList:
+      type: array
+      items:
+        type: string
+        description: Release tag (semver)
+    ReleaseDetailsList:
+      type: array
+      items:
+        $ref: '#/components/schemas/ReleaseDetail'
+    ReleaseDetail:
+      type: object
+      required:
+        - tag
+        - publishedAt
+      properties:
+        tag:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
+    KubernetesVersionsRequest:
+      type: object
+      required:
+        - providers
+      properties:
+        providers:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    KubernetesVersionsProvider:
+      type: object
+      required:
+        - versions
+      properties:
+        versions:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/KubernetesVersionInfo'
+    KubernetesVersionInfo:
+      type: object
+      required:
+        - versionStatus
+      properties:
+        releaseDate:
+          type: string
+          format: date
+        standardSupportEndDate:
+          type: string
+          format: date
+        extendedSupportEndDate:
+          type: string
+          format: date
+        versionStatus:
+          type: string
+          enum:
+            - standard
+            - extended
+            - unsupported
+            - unknown

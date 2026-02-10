@@ -199,10 +199,10 @@ components:
           enum:
             - observed
             - managed
-        infralibVersion:
-          type: string
-        clusterVersion:
-          type: string
+        infralib:
+          $ref: '#/components/schemas/WorkspaceInfralib'
+        cluster:
+          $ref: '#/components/schemas/WorkspaceCluster'
         agentConnection:
           $ref: '#/components/schemas/AgentConnection'
         status:
@@ -211,6 +211,38 @@ components:
             - ready
             - creating
             - deleting
+    WorkspaceInfralib:
+      type: object
+      required:
+        - version
+      properties:
+        version:
+          type: string
+        newerVersions:
+          type: integer
+        newestVersion:
+          type: string
+    WorkspaceCluster:
+      type: object
+      required:
+        - version
+        - versionStatus
+      properties:
+        version:
+          type: string
+        versionStatus:
+          type: string
+          enum:
+            - standard
+            - extended
+            - unsupported
+            - unknown
+        standardSupportEndDate:
+          type: string
+          format: date
+        extendedSupportEndDate:
+          type: string
+          format: date
     AgentConnection:
       type: object
       required:
