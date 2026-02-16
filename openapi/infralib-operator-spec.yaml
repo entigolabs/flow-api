@@ -111,7 +111,7 @@ components:
           type: array
           items:
             type: string
-          example: ["started", "modules", "progress", "failure", "success"]
+          example: ["started", "modules", "progress", "approvals", "schedule", "failure", "success"]
         api:
           $ref: '#/components/schemas/ConfigTemplateNotificationApi'
     ConfigTemplateNotificationApi:
@@ -215,12 +215,25 @@ components:
       type: object
       required:
         - version
+        - status
       properties:
         version:
           type: string
         newerVersions:
           type: integer
         newestVersion:
+          type: string
+        status:
+          type: string
+          enum:
+            - manual
+            - scheduled
+            - running
+            - updating
+            - failed
+            - approvalPending
+            - unknown
+        statusMessage:
           type: string
     WorkspaceCluster:
       type: object
