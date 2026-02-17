@@ -50,6 +50,27 @@ paths:
           description: Unauthorized - User context not found or invalid.
         '500':
           description: Internal Server Error - Failed to fetch workspaces.
+  /infralib-operator/organizations/workspaces/update:
+    get:
+      summary: Get Organization Workspace update status
+      operationId: getWorkspaceUpdateStatus
+      description: Returns organization workspace update status
+      tags:
+        - infralib-operator
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      responses:
+        '200':
+          description: Successfully retrieved workspace update status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceUpdateStatus'
+        '401':
+          description: Unauthorized - User context not found or invalid.
+        '500':
+          description: Internal Server Error - Failed to fetch workspaces.
   /infralib-operator/allowed-operations:
     post:
       summary: Get Allowed Resource Operations
@@ -214,7 +235,6 @@ components:
     WorkspaceInfralib:
       type: object
       required:
-        - version
         - status
       properties:
         version:
@@ -299,3 +319,33 @@ components:
           type: object
           additionalProperties:
             type: string
+    WorkspaceUpdateStatus:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        infralib:
+          $ref: '#/components/schemas/WorkspaceInfralib'
+        cluster:
+          $ref: '#/components/schemas/WorkspaceCluster'
+        releases:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReleaseDetail'
+    ReleaseDetail:
+      type: object
+      required:
+        - tag
+        - publishedAt
+      properties:
+        tag:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
