@@ -248,6 +248,7 @@ components:
           enum:
             - manual
             - scheduled
+            - schedulePending
             - running
             - updating
             - failed
