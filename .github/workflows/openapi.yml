@@ -37,7 +37,7 @@ jobs:
 
       - name: generate typescript packages.lock.json
         working-directory: out/typescript
-        run: npm i --package-lock-only
+        run: npm i --package-lock-only --ignore-scripts
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
