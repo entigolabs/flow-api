@@ -32,6 +32,9 @@ jobs:
           java -jar openapi-generator-cli.jar generate -c config-typescript.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true
           java -jar openapi-generator-cli.jar generate -c config-go.yaml --openapi-normalizer REF_AS_PARENT_IN_ALLOF=true
 
+      - name: Fix generated tsconfig
+        run: cp templates/typescript/tsconfig.json out/typescript/tsconfig.json
+
       - name: generate typescript packages.lock.json
         working-directory: out/typescript
         run: npm i --package-lock-only
