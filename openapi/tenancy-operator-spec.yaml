@@ -1,16 +1,16 @@
 openapi: 3.0.3
 info:
-  title: Entigo Flow Organizations
+  title: Entigo Tenancy Operator
   version: 1.0.0
 tags:
-  - name: operator
+  - name: tenancy-operator
 paths:
   /operator/v1alpha1/organizations:
     get:
       operationId: getOrganizations
       summary: Get a list of organizations
       tags:
-        - operator
+        - tenancy-operator
       responses:
         '200':
           description: OK
@@ -29,7 +29,7 @@ paths:
       operationId: getOrganizationNamespaces
       summary: Get a list of namespaces for an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
       responses:
@@ -50,7 +50,7 @@ paths:
       operationId: createOrganizationWorkspace
       summary: Create a workspace for an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/workspaceName'
@@ -61,7 +61,7 @@ paths:
       operationId: deleteOrganizationWorkspace
       summary: Delete a workspace from an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/workspaceName'
@@ -73,7 +73,7 @@ paths:
       operationId: getOrganizationUsers
       summary: Get a list of users for an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
       responses:
@@ -93,7 +93,7 @@ paths:
       operationId: addOrganizationUser
       summary: Add a user to an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
       requestBody:
@@ -118,7 +118,7 @@ paths:
       operationId: removeOrganizationUser
       summary: Remove a user from an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/userId'
@@ -130,7 +130,7 @@ paths:
       operationId: activateOrganizationUser
       summary: Activate user in organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/userId'
@@ -142,7 +142,7 @@ paths:
       operationId: deactivateOrganizationUser
       summary: Deactivate user in organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/userId'
@@ -154,7 +154,7 @@ paths:
       operationId: getOrganizationServiceUsers
       summary: Get a list of service users for an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
       responses:
@@ -174,7 +174,7 @@ paths:
       operationId: addOrganizationServiceUser
       summary: Add a service user to an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
       requestBody:
@@ -199,7 +199,7 @@ paths:
       operationId: removeOrganizationServiceUser
       summary: Remove a service user from an organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/userId'
@@ -211,7 +211,7 @@ paths:
       operationId: activateOrganizationServiceUser
       summary: Activate service user in organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/userId'
@@ -223,7 +223,7 @@ paths:
       operationId: deactivateOrganizationServiceUser
       summary: Deactivate service user in organization
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/userId'
@@ -235,7 +235,7 @@ paths:
       operationId: getNewClientSecret
       summary: Get a new client secret for a service user
       tags:
-        - operator
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/userId'
@@ -272,7 +272,7 @@ components:
       description: User ID
       required: true
       schema:
-          type: string
+        type: string
   schemas:
     Organization:
       type: object
@@ -288,6 +288,7 @@ components:
       type: object
       required:
         - workspace
+        - zones
         - namespaces
       properties:
         workspace:
@@ -295,6 +296,22 @@ components:
         slug:
           type: string
         workspaceId:
+          type: string
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkspaceZone'
+        namespaces:
+          type: array
+          items:
+            type: string
+    WorkspaceZone:
+      type: object
+      required:
+        - name
+        - namespaces
+      properties:
+        name:
           type: string
         namespaces:
           type: array
@@ -347,11 +364,11 @@ components:
     ServiceUserListEntity:
       type: object
       required:
-          - userId
-          - username
-          - name
-          - status
-          - hasSecret
+        - userId
+        - username
+        - name
+        - status
+        - hasSecret
       properties:
         userId:
           type: string
