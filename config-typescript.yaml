@@ -9,6 +9,9 @@ globalProperties:
   apiTests: false
   modelTests: false
 
+additionalProperties:
+  supportsES6: true
+
 npmName: '@entigolabs/flow-api'
 npmVersion: '0.0.1'
 snapshot: true
