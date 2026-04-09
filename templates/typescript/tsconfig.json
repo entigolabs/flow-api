@@ -3,7 +3,8 @@
     "declaration": true,
     "target": "es6",
     "module": "commonjs",
-    "moduleResolution": "bundler",
+    "moduleResolution": "node",
+    "ignoreDeprecations": "5.0",
     "outDir": "dist",
     "rootDir": ".",
     "typeRoots": [
