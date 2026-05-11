@@ -26,6 +26,30 @@ paths:
           description: Unauthorized - User context not found or invalid.
         '500':
           description: Internal Server Error - Failed to fetch cluster or secret details.
+  /infralib-operator/update:
+    post:
+      summary: Update Infralib to Requested Version
+      operationId: postInfralibUpdate
+      tags:
+        - infralib-operator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InfralibUpdateRequest'
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      responses:
+        '200':
+          description: Update job applied successfully.
+        '400':
+          description: Bad Request - Version is missing, invalid, same as current, or lower than current.
+        '401':
+          description: Unauthorized - User context not found or invalid.
+        '500':
+          description: Internal Server Error - Failed to fetch cluster or secret details.
   /infralib-operator/organizations/workspaces:
     get:
       summary: Get Organization Workspaces
@@ -350,3 +374,10 @@ components:
         publishedAt:
           type: string
           format: date-time
+    InfralibUpdateRequest:
+      type: object
+      required:
+        - version
+      properties:
+        version:
+          type: string
