@@ -160,7 +160,7 @@ paths:
         - $ref: '#/components/parameters/resourceWorkspace'
         - $ref: '#/components/parameters/campaignId'
         - $ref: '#/components/parameters/index'
-        - $ref: '#/components/parameters/name'
+        - $ref: '#/components/parameters/stepName'
       requestBody:
         required: true
         content:
@@ -202,7 +202,7 @@ components:
       description: Pipeline index to identify which pipeline's state is being updated
       schema:
         type: integer
-    name:
+    stepName:
       name: name
       in: path
       description: Name of the step
