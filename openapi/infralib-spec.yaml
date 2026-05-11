@@ -1,0 +1,463 @@
+openapi: 3.0.3
+info:
+  title: Entigo Flow Infralib
+  version: 1.0.0
+tags:
+  - name: infralib
+paths:
+  /v1alpha1/instances/{instanceName}/campaigns/active:
+    get:
+      operationId: getActiveCampaignByInstanceName
+      summary: Get active campaign by instance name
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/instanceName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: InstanceCampaignResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CampaignResponseEntity'
+
+  /v1alpha1/instances/{instanceName}/campaigns/history:
+    get:
+      operationId: getCampaignsHistoryByInstanceName
+      summary: Get campaigns history by instance name
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/instanceName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: InstanceCampaignsResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Campaigns'
+
+  /v1alpha1/campaigns:
+    post:
+      operationId: createCampaign
+      summary: Initialize campaign with pre-generated client UUID
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignEntity'
+      responses:
+        '200':
+          description: OK
+
+  /v1alpha1/campaigns/{campaignId}/versions:
+    post:
+      operationId: postCampaignVersions
+      summary: Provide computed target versions and materialize pipelines
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/campaignId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignVersions'
+      responses:
+        '200':
+          description: OK
+
+  /v1alpha1/campaigns/{campaignId}:
+    get:
+      operationId: getCampaignById
+      summary: Get campaign by campaign Id
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/campaignId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: CampaignResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CampaignResponseEntity'
+    patch:
+      operationId: updateCampaign
+      summary: Update campaign state
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/campaignId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignStatusEntity'
+      responses:
+        '200':
+          description: OK
+
+  /v1alpha1/campaigns/{campaignId}/pipelines/{index}/state:
+    patch:
+      operationId: updatePipeline
+      summary: Update pipeline state based on version payload
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/campaignId'
+        - $ref: '#/components/parameters/index'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PipelineStatusEntity'
+      responses:
+        '200':
+          description: OK
+
+  /v1alpha1/campaigns/{campaignId}/pipelines/{index}/step/{name}/state:
+    patch:
+      operationId: updateStep
+      summary: Update step state based on version and step_name payload
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/campaignId'
+        - $ref: '#/components/parameters/index'
+        - $ref: '#/components/parameters/name'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepStatusEntity'
+      responses:
+        '200':
+          description: OK
+
+components:
+  parameters:
+    organization:
+      name: Entigo-Org
+      in: header
+      description: Organization name
+      required: true
+      schema:
+        type: string
+    resourceWorkspace:
+      name: Entigo-Workspace
+      in: header
+      description: Resource workspace name
+      required: true
+      schema:
+        type: string
+    campaignId:
+      name: campaignId
+      in: path
+      required: true
+      description: Client-generated UUIDv4
+      schema:
+        type: string
+        format: uuid
+    index:
+      name: index
+      in: path
+      required: true
+      description: Pipeline index to identify which pipeline's state is being updated
+      schema:
+        type: integer
+    name:
+      name: name
+      in: path
+      description: Name of the step
+      required: true
+      schema:
+        type: string
+    instanceName:
+      name: instanceName
+      in: path
+      description: Name of the Instance
+      required: true
+      schema:
+        type: string
+
+  schemas:
+    CampaignStatus:
+      type: string
+      enum: [ running, updating, approvalPending, success, failure, terminated ]
+    PipelineStatus:
+      type: string
+      enum: [ running, success, failure ]
+    StepStatus:
+      type: string
+      enum: [ running, approvalPending, approved, success, failure, skipped ]
+
+    Campaigns:
+      type: array
+      items:
+        $ref: '#/components/schemas/CampaignResponseEntity'
+    CampaignResponseEntity:
+      type: object
+      required:
+        - campaign_id
+        - command
+        - status
+        - started_at
+      properties:
+        campaign_id:
+          type: string
+          format: uuid
+          description: UUID generated by the Infralib Agent
+        command:
+          type: string
+        status:
+          $ref: '#/components/schemas/CampaignStatus'
+        version:
+          type: string
+        update_version:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+        error:
+          type: string
+        steps:
+          $ref: '#/components/schemas/CampaignSteps'
+        pipelines:
+          $ref: '#/components/schemas/Pipelines'
+    CampaignSteps:
+      type: array
+      items:
+        $ref: '#/components/schemas/CampaignStep'
+    Pipelines:
+      type: array
+      items:
+        $ref: '#/components/schemas/PipelineResponseEntity'
+    PipelineResponseEntity:
+      type: object
+      required:
+        - pipeline_id
+        - sequence_number
+        - status
+        - version
+      properties:
+        pipeline_id:
+          type: string
+          format: uuid
+        sequence_number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PipelineStatus'
+        version:
+          type: string
+        update_version:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+        error:
+          type: string
+        step_statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/PipelineStepStatus'
+    PipelineStepStatus:
+      type: object
+      required:
+        - step_name
+        - status
+      properties:
+        step_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/StepStatus'
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+        error:
+          type: string
+    CampaignEntity:
+      type: object
+      required:
+        - campaign_id
+        - instance
+        - command
+        - status
+        - steps
+      properties:
+        campaign_id:
+          type: string
+          format: uuid
+          description: UUID generated by the Infralib Agent
+        instance:
+          $ref: '#/components/schemas/CampaignInstance'
+        command:
+          type: string
+        status:
+          $ref: '#/components/schemas/CampaignStatus'
+        steps:
+          type: array
+          description: Array of step definitions shared by every pipeline of this campaign.
+          items:
+            $ref: '#/components/schemas/CampaignStep'
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+    CampaignInstance:
+      type: object
+      required:
+        - name
+        - id
+        - region
+        - provider
+      properties:
+        name:
+          type: string
+          description: Name of the Infralib Instance
+        id:
+          type: string
+          description: Cloud Provider account identifier (e.g. AWS Account ID, GCP Project ID, Azure Subscription ID)
+        region:
+          type: string
+          description: Cloud Provider region
+        provider:
+          type: string
+          enum: [ AWS, GCLOUD ]
+          description: Cloud Provider type
+
+    CampaignVersions:
+      type: object
+      required:
+        - versions
+      properties:
+        versions:
+          type: array
+          description: Ordered target versions used to materialize one pipeline per entry.
+          items:
+            type: string
+
+    CampaignStep:
+      type: object
+      required:
+        - name
+        - type
+        - modules
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/StepModule'
+
+    StepModule:
+      type: object
+      required:
+        - name
+        - source
+      properties:
+        name:
+          type: string
+        source:
+          type: string
+
+    CampaignStatusEntity:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/CampaignStatus'
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        error:
+          type: string
+          nullable: true
+
+    PipelineStatusEntity:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/PipelineStatus'
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        error:
+          type: string
+          nullable: true
+
+    StepStatusEntity:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/StepStatus'
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        error:
+          type: string
+          nullable: true
