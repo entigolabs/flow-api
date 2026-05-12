@@ -47,6 +47,27 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/ReleaseDetailsList'
+  /v1alpha1/releases/tag:
+    get:
+      operationId: getReleaseDetails
+      summary: Get release details for a release
+      tags:
+        - releases
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/repo'
+        - $ref: '#/components/parameters/tag'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: ReleaseDetailResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReleaseDetail'
   /v1alpha1/kubernetes/versions:
     post:
       operationId: getKubernetesVersions
@@ -95,6 +116,13 @@ components:
       in: query
       required: true
       description: Release tag to start from (exclusive)
+      schema:
+        type: string
+    tag:
+      name: tag
+      in: query
+      required: true
+      description: Release tag
       schema:
         type: string
   schemas:
