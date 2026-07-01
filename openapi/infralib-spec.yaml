@@ -149,6 +149,29 @@ paths:
         '200':
           description: OK
 
+  /v1alpha1/pipelines/{pipelineId}/step/{name}/plan:
+    get:
+      operationId: getStepPlan
+      summary: Get the plan summary for a pipeline step, split into step and module changes
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/pipelineId'
+        - $ref: '#/components/parameters/stepName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: StepPlanResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/StepPlan'
+
   /v1alpha1/campaigns/{campaignId}/pipelines/{index}/step/{name}/state:
     patch:
       operationId: updateStep
@@ -202,6 +225,14 @@ components:
       description: Pipeline index to identify which pipeline's state is being updated
       schema:
         type: integer
+    pipelineId:
+      name: pipelineId
+      in: path
+      required: true
+      description: Pipeline UUID
+      schema:
+        type: string
+        format: uuid
     stepName:
       name: name
       in: path
@@ -220,13 +251,13 @@ components:
   schemas:
     CampaignStatus:
       type: string
-      enum: [ running, updating, approvalPending, success, failure, terminated ]
+      enum: [ running, updating, approvalPending, success, skipped, failure, terminated ]
     PipelineStatus:
       type: string
       enum: [ running, success, failure ]
     StepStatus:
       type: string
-      enum: [ running, approvalPending, approved, success, failure, skipped ]
+      enum: [ pending, running, approvalPending, approved, success, failure, skipped ]
 
     Campaigns:
       type: array
@@ -306,13 +337,22 @@ components:
     PipelineStepStatus:
       type: object
       required:
+        - pipeline_step_id
         - step_name
         - status
+        - has_plan
       properties:
+        pipeline_step_id:
+          type: string
+          format: uuid
+          description: Identifies the step; use it to fetch this step's logs.
         step_name:
           type: string
         status:
           $ref: '#/components/schemas/StepStatus'
+        has_plan:
+          type: boolean
+          description: Whether a step-level plan summary is stored for this step (fetch it via getStepPlan).
         started_at:
           type: string
           format: date-time
@@ -321,6 +361,151 @@ components:
           format: date-time
         error:
           type: string
+        module_statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/PipelineStepModuleStatus'
+    PipelineStepModuleStatus:
+      type: object
+      required:
+        - module_name
+        - status
+        - has_plan
+      properties:
+        module_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/StepStatus'
+        has_plan:
+          type: boolean
+          description: Whether a plan summary is stored for this module (fetch it via getStepPlan).
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+        error:
+          type: string
+    StepPlan:
+      type: object
+      required:
+        - totals
+      description: Plan summary for a pipeline step, split into step-level (module-less) changes and per-module changes.
+      properties:
+        totals:
+          $ref: '#/components/schemas/ResourceCounts'
+        step:
+          $ref: '#/components/schemas/PlanChanges'
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModulePlanChanges'
+    ModulePlanChanges:
+      type: object
+      required:
+        - module_name
+      properties:
+        module_name:
+          type: string
+        summary:
+          $ref: '#/components/schemas/ResourceChanges'
+        outputs:
+          $ref: '#/components/schemas/OutputChanges'
+    PlanChanges:
+      type: object
+      properties:
+        summary:
+          $ref: '#/components/schemas/ResourceChanges'
+        outputs:
+          $ref: '#/components/schemas/OutputChanges'
+    ResourceChanges:
+      type: object
+      required:
+        - counts
+      description: >-
+        Resource changes grouped by the planned action. Terraform plans list
+        individual resource addresses in the arrays; ArgoCD plans report no
+        per-resource names and leave the arrays empty. Use counts for the
+        per-action totals — the backend computes it for both cases.
+      properties:
+        counts:
+          $ref: '#/components/schemas/ResourceCounts'
+        added:
+          type: array
+          items:
+            type: string
+        changed:
+          type: array
+          items:
+            type: string
+        destroyed:
+          type: array
+          items:
+            type: string
+        replaced:
+          type: array
+          items:
+            type: string
+        imported:
+          type: array
+          items:
+            type: string
+        forgotten:
+          type: array
+          items:
+            type: string
+        moved:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResourceMove'
+    ResourceCounts:
+      type: object
+      description: >-
+        Per-action resource counts mirroring Terraform's "Plan: [N to import,]
+        X to add, Y to change, Z to destroy" tally. A replaced resource counts in
+        both added and destroyed; moved and removed-from-state resources are
+        excluded.
+      required:
+        - added
+        - changed
+        - destroyed
+        - imported
+      properties:
+        added:
+          type: integer
+        changed:
+          type: integer
+        destroyed:
+          type: integer
+        imported:
+          type: integer
+    ResourceMove:
+      type: object
+      required:
+        - from
+        - to
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+    OutputChanges:
+      type: object
+      description: Output names grouped by the planned action.
+      properties:
+        added:
+          type: array
+          items:
+            type: string
+        changed:
+          type: array
+          items:
+            type: string
+        destroyed:
+          type: array
+          items:
+            type: string
     CampaignEntity:
       type: object
       required:
