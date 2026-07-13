@@ -136,13 +136,10 @@ components:
       type: object
       required:
         - notification
-        - wrapper
         - entigoAgent
       properties:
         notification:
           $ref: '#/components/schemas/ConfigTemplateNotification'
-        wrapper:
-          $ref: '#/components/schemas/ConfigTemplateWrapper'
         entigoAgent:
           $ref: '#/components/schemas/ConfigTemplateEntigoAgent'
     ConfigTemplateNotification:
@@ -162,13 +159,6 @@ components:
           example: ["started", "modules", "sources", "progress", "approvals", "schedule", "failure", "success"]
         api:
           $ref: '#/components/schemas/ConfigTemplateNotificationApi'
-    ConfigTemplateWrapper:
-      type: object
-      required:
-        - api
-      properties:
-        api:
-          $ref: '#/components/schemas/ConfigTemplateNotificationApi'
     ConfigTemplateNotificationApi:
       type: object
       required:
@@ -177,6 +167,9 @@ components:
         - oauth
       properties:
         url:
+          type: string
+          format: uri
+        wrapper_url:
           type: string
           format: uri
         headers:
