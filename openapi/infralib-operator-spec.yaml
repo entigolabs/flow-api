@@ -115,6 +115,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OperationsResponse'
+  /infralib-operator/allowed-operations/batch:
+    post:
+      summary: Get Allowed Resource Operations for Multiple Manifests
+      operationId: getBatchAllowedOperations
+      description: Returns allowed operations for each of the given resource manifests
+      tags:
+        - infralib-operator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchOperationsRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchOperationsResponse'
 components:
   parameters:
     organization:
@@ -347,6 +367,27 @@ components:
           type: object
           additionalProperties:
             type: string
+    BatchOperationsRequest:
+      type: object
+      required:
+        - manifests
+      properties:
+        manifests:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            description: Kubernetes object manifest
+    BatchOperationsResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: object
+          description: Allowed operations per manifest, keyed by "kind/namespace/name" (or "kind/name" for cluster-scoped resources)
+          additionalProperties:
+            $ref: '#/components/schemas/OperationsResponse'
     WorkspaceUpdateStatus:
       type: object
       required:
