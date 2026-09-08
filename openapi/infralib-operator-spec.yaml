@@ -15,6 +15,12 @@ paths:
       parameters:
         - $ref: '#/components/parameters/organization'
         - $ref: '#/components/parameters/resourceWorkspace'
+        - name: provider
+          in: query
+          description: When set, the response also includes the module template steps available to the workspace for this cloud provider
+          required: false
+          schema:
+            $ref: '#/components/schemas/ProviderType'
       responses:
         '200':
           description: Successfully retrieved configuration details.
@@ -22,39 +28,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConfigTemplate'
+        '400':
+          description: Bad Request - Provider is invalid.
         '401':
           description: Unauthorized - User context not found or invalid.
         '500':
           description: Internal Server Error - Failed to fetch cluster or secret details.
-  /infralib-operator/modules:
-    get:
-      summary: Get Module Templates
-      operationId: getModuleTemplates
-      description: Returns module templates available to the workspace for the given cloud provider
-      tags:
-        - infralib-operator
-      parameters:
-        - $ref: '#/components/parameters/organization'
-        - $ref: '#/components/parameters/resourceWorkspace'
-        - name: provider
-          in: query
-          description: Cloud provider to return module templates for
-          required: true
-          schema:
-            $ref: '#/components/schemas/ProviderType'
-      responses:
-        '200':
-          description: Successfully retrieved module templates.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModuleTemplatesResponse'
-        '400':
-          description: Bad Request - Provider is missing or invalid.
-        '401':
-          description: Unauthorized - User context not found or invalid.
-        '500':
-          description: Internal Server Error - Failed to fetch module templates.
   /infralib-operator/update:
     post:
       summary: Update Infralib to Requested Version
@@ -184,15 +163,6 @@ components:
     ProviderType:
       type: string
       enum: [ AWS, GCLOUD, ORACLE ]
-    ModuleTemplatesResponse:
-      type: object
-      required:
-        - data
-      properties:
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/ModuleStep'
     ModuleStep:
       type: object
       required:
@@ -237,6 +207,11 @@ components:
           $ref: '#/components/schemas/ConfigTemplateNotification'
         entigoAgent:
           $ref: '#/components/schemas/ConfigTemplateEntigoAgent'
+        steps:
+          type: array
+          description: Module template steps, present only when a provider was requested
+          items:
+            $ref: '#/components/schemas/ModuleStep'
     ConfigTemplateNotification:
       type: object
       required:
