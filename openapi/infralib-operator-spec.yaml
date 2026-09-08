@@ -192,13 +192,27 @@ components:
         data:
           type: array
           items:
+            $ref: '#/components/schemas/ModuleStep'
+    ModuleStep:
+      type: object
+      required:
+        - name
+        - type
+        - modules
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        modules:
+          type: array
+          items:
             $ref: '#/components/schemas/ModuleTemplate'
     ModuleTemplate:
       type: object
       required:
         - name
         - source
-        - step
       properties:
         name:
           type: string
@@ -209,9 +223,6 @@ components:
         source:
           type: string
           description: Infralib module source, e.g. "argocd" or "aws/eks"
-        step:
-          type: string
-          enum: [ net, infra, apps ]
         inputs:
           type: object
           additionalProperties: true
