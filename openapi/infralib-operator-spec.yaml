@@ -26,6 +26,35 @@ paths:
           description: Unauthorized - User context not found or invalid.
         '500':
           description: Internal Server Error - Failed to fetch cluster or secret details.
+  /infralib-operator/modules:
+    get:
+      summary: Get Module Templates
+      operationId: getModuleTemplates
+      description: Returns module templates available to the workspace for the given cloud provider
+      tags:
+        - infralib-operator
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - name: provider
+          in: query
+          description: Cloud provider to return module templates for
+          required: true
+          schema:
+            $ref: '#/components/schemas/ProviderType'
+      responses:
+        '200':
+          description: Successfully retrieved module templates.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleTemplatesResponse'
+        '400':
+          description: Bad Request - Provider is missing or invalid.
+        '401':
+          description: Unauthorized - User context not found or invalid.
+        '500':
+          description: Internal Server Error - Failed to fetch module templates.
   /infralib-operator/update:
     post:
       summary: Update Infralib to Requested Version
@@ -152,6 +181,41 @@ components:
       schema:
         type: string
   schemas:
+    ProviderType:
+      type: string
+      enum: [ AWS, GCLOUD, ORACLE ]
+    ModuleTemplatesResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleTemplate'
+    ModuleTemplate:
+      type: object
+      required:
+        - name
+        - source
+        - step
+      properties:
+        name:
+          type: string
+        displayName:
+          type: string
+        description:
+          type: string
+        source:
+          type: string
+          description: Infralib module source, e.g. "argocd" or "aws/eks"
+        step:
+          type: string
+          enum: [ net, infra, apps ]
+        inputs:
+          type: object
+          additionalProperties: true
+          description: Module inputs as a multiline YAML string
     ConfigTemplate:
       type: object
       required:
