@@ -162,7 +162,7 @@ components:
   schemas:
     ProviderType:
       type: string
-      enum: [ AWS, GCLOUD, ORACLE ]
+      enum: [ AWS, AZURE, GCLOUD, ORACLE ]
     ModuleStep:
       type: object
       required:
