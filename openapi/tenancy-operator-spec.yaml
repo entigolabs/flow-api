@@ -114,6 +114,25 @@ paths:
                   data:
                     $ref: '#/components/schemas/UserListEntity'
   /operator/v1alpha1/organizations/{name}/users/{userId}:
+    get:
+      operationId: getOrganizationUserByUserId
+      summary: Get a user of an organization by user id
+      tags:
+        - tenancy-operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: OrganizationUserResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UserListEntity'
     delete:
       operationId: removeOrganizationUser
       summary: Remove a user from an organization
@@ -272,7 +291,7 @@ components:
       description: User ID
       required: true
       schema:
-        type: string
+          type: string
   schemas:
     Organization:
       type: object
@@ -349,6 +368,10 @@ components:
           type: string
         status:
           type: string
+        roleGrants:
+          type: array
+          items:
+            type: string
     ServiceUserEntity:
       type: object
       required:
@@ -364,11 +387,11 @@ components:
     ServiceUserListEntity:
       type: object
       required:
-        - userId
-        - username
-        - name
-        - status
-        - hasSecret
+          - userId
+          - username
+          - name
+          - status
+          - hasSecret
       properties:
         userId:
           type: string
