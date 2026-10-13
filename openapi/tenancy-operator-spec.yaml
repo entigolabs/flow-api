@@ -5,6 +5,34 @@ info:
 tags:
   - name: tenancy-operator
 paths:
+  /operator/v1alpha1/authz/review:
+    post:
+      operationId: reviewAccess
+      summary: Whether the caller may do a verb on groups or group members
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ org, verb, resource ]
+              properties:
+                org: { type: string }
+                workspace: { type: string }
+                verb: { type: string }
+                resource: { type: string }
+                name: { type: string }
+      responses:
+        '200':
+          description: the decision
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ allowed, unsupported ]
+                properties:
+                  allowed: { type: boolean }
+                  unsupported: { type: boolean }
   /operator/v1alpha1/organizations:
     get:
       operationId: getOrganizations
@@ -24,6 +52,155 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Organization'
+  /operator/v1alpha1/organizations/{name}/groups:
+    get:
+      operationId: getGroups
+      summary: The groups of one scope — the organization, or one of its workspaces
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/groupWorkspace'
+        - $ref: '#/components/parameters/pageLimit'
+        - $ref: '#/components/parameters/pageOffset'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupListResponse'
+    post:
+      operationId: createGroup
+      summary: Create a group in an organization or in one of its workspaces
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/groupWorkspace'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGroupRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                title: GroupResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GroupSummary'
+  /operator/v1alpha1/organizations/{name}/groups/mine:
+    get:
+      operationId: getMyGroups
+      summary: The groups the caller is a member of; no review, they ask about themselves
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/pageLimit'
+        - $ref: '#/components/parameters/pageOffset'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupListResponse'
+  /operator/v1alpha1/organizations/{name}/groups/{group}:
+    get:
+      operationId: getGroupMembers
+      summary: Who is in a group
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/groupName'
+        - $ref: '#/components/parameters/groupWorkspace'
+        - $ref: '#/components/parameters/pageLimit'
+        - $ref: '#/components/parameters/pageOffset'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: MemberListResponse
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+    delete:
+      operationId: deleteGroup
+      summary: Delete a group and report the grants that still reference it
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/groupName'
+        - $ref: '#/components/parameters/groupWorkspace'
+      responses:
+        '204':
+          description: Deleted
+        '200':
+          description: Deleted; the grants that still reference the group, or that they could not be read
+          content:
+            application/json:
+              schema:
+                type: object
+                title: GroupDeletedResponse
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GroupReference'
+                  referencesUnknown:
+                    type: boolean
+  /operator/v1alpha1/organizations/{name}/groups/{group}/members/{userId}:
+    put:
+      operationId: addGroupMember
+      summary: Add a member to a group, idempotently
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/groupName'
+        - $ref: '#/components/parameters/memberId'
+        - $ref: '#/components/parameters/groupWorkspace'
+      responses:
+        '204':
+          description: The member is in the group
+    delete:
+      operationId: removeGroupMember
+      summary: Remove a member from a group, idempotently
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/groupName'
+        - $ref: '#/components/parameters/memberId'
+        - $ref: '#/components/parameters/groupWorkspace'
+      responses:
+        '204':
+          description: The member is out of the group
+  /operator/v1alpha1/organizations/{name}/groups/{group}/references:
+    get:
+      operationId: getGroupReferences
+      summary: The grants that name a group, in the organization and its workspaces
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+        - name: group
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: grants naming this group
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GroupReference'
   /operator/v1alpha1/organizations/{name}/namespaces:
     get:
       operationId: getOrganizationNamespaces
@@ -292,6 +469,46 @@ components:
       required: true
       schema:
           type: string
+    orgName:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    groupName:
+      name: group
+      in: path
+      required: true
+      schema:
+        type: string
+    memberId:
+      name: userId
+      in: path
+      description: The member's Zitadel sub
+      required: true
+      schema:
+        type: string
+    groupWorkspace:
+      name: workspace
+      in: query
+      description: Resource workspace the group belongs to. Absent means the organization itself.
+      required: false
+      schema:
+        type: string
+    pageLimit:
+      name: limit
+      in: query
+      description: Page size, 1 to 200; absent means 50
+      required: false
+      schema:
+        type: integer
+    pageOffset:
+      name: offset
+      in: query
+      description: Rows to skip
+      required: false
+      schema:
+        type: integer
   schemas:
     Organization:
       type: object
@@ -300,6 +517,16 @@ components:
         - orgId
       properties:
         orgId:
+          type: string
+        name:
+          type: string
+    GroupReference:
+      type: object
+      required:
+        - workspace
+        - name
+      properties:
+        workspace:
           type: string
         name:
           type: string
@@ -415,3 +642,26 @@ components:
           type: string
         clientSecret:
           type: string
+    CreateGroupRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+    GroupSummary:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        workspace:
+          type: string
+    GroupListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupSummary'
