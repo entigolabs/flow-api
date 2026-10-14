@@ -268,7 +268,7 @@ paths:
                       $ref: '#/components/schemas/UserListEntity'
     post:
       operationId: addOrganizationUser
-      summary: Add a user to an organization
+      summary: Invite a user into an organization with access, through a group or a grant of a role
       tags:
         - tenancy-operator
       parameters:
@@ -286,10 +286,10 @@ paths:
             application/json:
               schema:
                 type: object
-                title: OrganizationUsersResponse
+                title: InvitationResponse
                 properties:
                   data:
-                    $ref: '#/components/schemas/UserListEntity'
+                    $ref: '#/components/schemas/InvitationResult'
   /operator/v1alpha1/organizations/{name}/users/{userId}:
     get:
       operationId: getOrganizationUserByUserId
@@ -525,10 +525,13 @@ components:
       required:
         - workspace
         - name
+        - role
       properties:
         workspace:
           type: string
         name:
+          type: string
+        role:
           type: string
     WorkspaceNamespaces:
       type: object
@@ -576,6 +579,14 @@ components:
           type: string
         lastName:
           type: string
+        group:
+          type: string
+        role:
+          type: string
+        workspace:
+          type: string
+        zone:
+          type: string
     UserListEntity:
       type: object
       required:
@@ -599,6 +610,17 @@ components:
           type: array
           items:
             type: string
+    InvitationResult:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          $ref: '#/components/schemas/UserListEntity'
+        group:
+          $ref: '#/components/schemas/GroupSummary'
+        grant:
+          $ref: '#/components/schemas/GroupReference'
     ServiceUserEntity:
       type: object
       required:
