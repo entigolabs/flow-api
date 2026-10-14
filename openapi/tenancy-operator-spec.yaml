@@ -330,15 +330,29 @@ paths:
                     $ref: '#/components/schemas/UserListEntity'
     delete:
       operationId: removeOrganizationUser
-      summary: Remove a user from an organization
+      summary: Remove a user from an organization, or with workspace from that workspace only
       tags:
         - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/organizationName'
         - $ref: '#/components/parameters/userId'
+        - name: workspace
+          in: query
+          description: Remove the user from this resource workspace only. Absent means the whole organization.
+          required: false
+          schema:
+            type: string
       responses:
-        '204':
+        '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: RemovalResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RemovalResult'
   /operator/v1alpha1/organizations/{name}/users/{userId}/activate:
     put:
       operationId: activateOrganizationUser
@@ -724,3 +738,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GroupSummary'
+    RemovalResult:
+      type: object
+      required:
+        - keptBy
+      properties:
+        keptBy:
+          type: array
+          description: The grants of the organization that still reach the workspace; empty when the user left the organization
+          items:
+            $ref: '#/components/schemas/GroupReference'
