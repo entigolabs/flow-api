@@ -377,6 +377,24 @@ paths:
       responses:
         '204':
           description: OK
+  /operator/v1alpha1/organizations/{name}/users/{userId}/groups:
+    get:
+      operationId: getUserGroups
+      summary: The groups a user is a member of, of those the caller may see the members of
+      tags:
+        - tenancy-operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+        - $ref: '#/components/parameters/pageLimit'
+        - $ref: '#/components/parameters/pageOffset'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupListResponse'
   /operator/v1alpha1/organizations/{name}/service-users:
     get:
       operationId: getOrganizationServiceUsers
