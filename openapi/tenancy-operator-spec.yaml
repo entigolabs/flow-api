@@ -547,9 +547,28 @@ components:
       properties:
         workspace:
           type: string
+          description: The resource workspace the grant lives in, empty for the organization workspace
         name:
           type: string
         role:
+          type: string
+        resources:
+          type: array
+          description: The workspaces and zones the grant is narrowed to, empty for all of them
+          items:
+            $ref: '#/components/schemas/GrantResource'
+    GrantResource:
+      type: object
+      required:
+        - group
+        - kind
+        - name
+      properties:
+        group:
+          type: string
+        kind:
+          type: string
+        name:
           type: string
     WorkspaceNamespaces:
       type: object
