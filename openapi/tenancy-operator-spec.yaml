@@ -9,6 +9,8 @@ paths:
     post:
       operationId: reviewAccess
       summary: Whether the caller may do a verb on groups or group members
+      tags:
+        - tenancy-operator
       requestBody:
         required: true
         content:
@@ -56,6 +58,8 @@ paths:
     get:
       operationId: getGroups
       summary: The groups of one scope — the organization, or one of its workspaces
+      tags:
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/orgName'
         - $ref: '#/components/parameters/groupWorkspace'
@@ -71,6 +75,8 @@ paths:
     post:
       operationId: createGroup
       summary: Create a group in an organization or in one of its workspaces
+      tags:
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/orgName'
         - $ref: '#/components/parameters/groupWorkspace'
@@ -95,6 +101,8 @@ paths:
     get:
       operationId: getMyGroups
       summary: The groups the caller is a member of; no review, they ask about themselves
+      tags:
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/orgName'
         - $ref: '#/components/parameters/pageLimit'
@@ -110,6 +118,8 @@ paths:
     get:
       operationId: getGroupMembers
       summary: Who is in a group
+      tags:
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/orgName'
         - $ref: '#/components/parameters/groupName'
@@ -132,6 +142,8 @@ paths:
     delete:
       operationId: deleteGroup
       summary: Delete a group and report the grants that still reference it
+      tags:
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/orgName'
         - $ref: '#/components/parameters/groupName'
@@ -157,6 +169,8 @@ paths:
     put:
       operationId: addGroupMember
       summary: Add a member to a group, idempotently
+      tags:
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/orgName'
         - $ref: '#/components/parameters/groupName'
@@ -168,6 +182,8 @@ paths:
     delete:
       operationId: removeGroupMember
       summary: Remove a member from a group, idempotently
+      tags:
+        - tenancy-operator
       parameters:
         - $ref: '#/components/parameters/orgName'
         - $ref: '#/components/parameters/groupName'
@@ -180,6 +196,8 @@ paths:
     get:
       operationId: getGroupReferences
       summary: The grants that name a group, in the organization and its workspaces
+      tags:
+        - tenancy-operator
       parameters:
         - name: name
           in: path
