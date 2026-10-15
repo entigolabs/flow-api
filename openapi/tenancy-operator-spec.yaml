@@ -141,7 +141,7 @@ paths:
                       type: string
     delete:
       operationId: deleteGroup
-      summary: Delete a group and report the grants that still reference it
+      summary: Delete a group no grant names any more; a group still granted is refused with 409
       tags:
         - tenancy-operator
       parameters:
@@ -151,20 +151,6 @@ paths:
       responses:
         '204':
           description: Deleted
-        '200':
-          description: Deleted; the grants that still reference the group, or that they could not be read
-          content:
-            application/json:
-              schema:
-                type: object
-                title: GroupDeletedResponse
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/GroupReference'
-                  referencesUnknown:
-                    type: boolean
   /operator/v1alpha1/organizations/{name}/groups/{group}/members/{userId}:
     put:
       operationId: addGroupMember
@@ -192,6 +178,26 @@ paths:
       responses:
         '204':
           description: The member is out of the group
+  /operator/v1alpha1/organizations/{name}/groups/{group}/summary:
+    get:
+      operationId: getGroupSummary
+      summary: Where a group lives, found by its name alone; 404 when it does not exist or the caller may not read it
+      tags:
+        - tenancy-operator
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/groupName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                title: GroupResponse
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GroupSummary'
   /operator/v1alpha1/organizations/{name}/groups/{group}/references:
     get:
       operationId: getGroupReferences
@@ -207,6 +213,7 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - $ref: '#/components/parameters/groupWorkspace'
       responses:
         '200':
           description: grants naming this group
