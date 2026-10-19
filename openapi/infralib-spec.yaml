@@ -194,6 +194,37 @@ paths:
         '200':
           description: OK
 
+  /v1alpha1/campaigns/{campaignId}/pipelines/{index}/step/{name}/approval:
+    post:
+      operationId: approveStep
+      summary: Approve or reject a step waiting on manual approval
+      description: >
+        Sends the decision to the agent running the campaign and waits for its result.
+        Errors are told apart by their code:
+        409 AlreadyApproved / AlreadyRejected - the step was already decided the other way;
+        409 NotWaiting - the agent isn't waiting on this step and pipeline index;
+        409 CampaignCompleted - the campaign ended before the result arrived;
+        502 ApprovalFailed - applying the decision failed, safe to retry;
+        503 AgentNotConnected - no approving agent is connected;
+        504 AgentTimeout - the agent didn't answer in time.
+      tags:
+        - infralib
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - $ref: '#/components/parameters/campaignId'
+        - $ref: '#/components/parameters/index'
+        - $ref: '#/components/parameters/stepName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepApprovalEntity'
+      responses:
+        '204':
+          description: The step's approval state matches the decision, whether this or an earlier request applied it
+
 components:
   parameters:
     organization:
@@ -254,11 +285,23 @@ components:
       enum: [ running, updating, approvalPending, success, skipped, failure, terminated ]
     PipelineStatus:
       type: string
-      enum: [ running, success, failure ]
+      description: unknown - the campaign was terminated while the pipeline was still open.
+      enum: [ running, success, failure, unknown ]
     StepStatus:
       type: string
-      enum: [ pending, running, approvalPending, approved, success, failure, skipped ]
+      description: unknown - the campaign was terminated while the step or module was still open.
+      enum: [ pending, running, approvalPending, approved, success, failure, skipped, unknown ]
 
+    StepApprovalDecision:
+      type: string
+      enum: [ approve, reject ]
+    StepApprovalEntity:
+      type: object
+      required:
+        - decision
+      properties:
+        decision:
+          $ref: '#/components/schemas/StepApprovalDecision'
     Campaigns:
       type: array
       items:
@@ -547,13 +590,13 @@ components:
           description: Name of the Infralib Instance
         id:
           type: string
-          description: Cloud Provider account identifier (e.g. AWS Account ID, GCP Project ID, Azure Subscription ID)
+          description: Cloud Provider account identifier (e.g. AWS Account ID, GCP Project ID, Azure Subscription ID, Oracle Compartment OCID)
         region:
           type: string
           description: Cloud Provider region
         provider:
           type: string
-          enum: [ AWS, GCLOUD ]
+          enum: [ AWS, AZURE, GCLOUD, ORACLE ]
           description: Cloud Provider type
 
     CampaignVersions:
