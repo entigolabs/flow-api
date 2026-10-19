@@ -384,6 +384,27 @@ paths:
       responses:
         '204':
           description: OK
+  /operator/v1alpha1/organizations/{name}/users/{userId}/grants:
+    get:
+      operationId: getUserGrants
+      summary: The grants naming a user directly, in the organization and its workspaces, of those the caller may list
+      tags:
+        - tenancy-operator
+      parameters:
+        - $ref: '#/components/parameters/organizationName'
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GroupReference'
   /operator/v1alpha1/organizations/{name}/users/{userId}/groups:
     get:
       operationId: getUserGroups
