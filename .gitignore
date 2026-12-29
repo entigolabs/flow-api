@@ -2,3 +2,6 @@
 /.vscode
 .DS_Store
 node_modules
+.npmrc
+/out
+/openapi-generator-cli.jar
