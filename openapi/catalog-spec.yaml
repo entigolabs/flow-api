@@ -1,0 +1,409 @@
+openapi: 3.0.3
+info:
+  title: Entigo Flow Catalog
+  version: 1.0.0
+tags:
+  - name: catalog
+security:
+  - accessToken: []
+paths:
+  /v1alpha1/catalog/documents:
+    put:
+      operationId: putCatalogDocument
+      summary: Add a document of an artifact
+      description: |
+        SBOM, provenance or manifest of the artifact version with the digest. The type is read from the content:
+        - SBOM: SPDX 2, CycloneDX or Syft JSON
+        - SLSA provenance: in-toto statement, DSSE envelope or sigstore bundle. Its subject must be the digest or a
+          manifest the digest lists, send the index first then
+        - image index or manifest, byte for byte as stored in the registry, its digest must match
+
+        Adds the version to the catalog under the repository of artifactRef, except for a provenance. The images and
+        charts an SPDX or CycloneDX SBOM names become relations of the version. A document with the same content is
+        stored once, sending it again changes nothing. Request body may be gzip compressed, indicated by the
+        Content-Encoding header.
+      tags:
+        - catalog
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+        - name: artifactRef
+          in: query
+          description: |
+            Repository that has the artifact, with the tag if it has one and without a digest, e.g.
+            ghcr.io/acme/web:1.27
+          required: true
+          schema:
+            type: string
+        - name: digest
+          in: query
+          description: Registry digest of the artifact's index or manifest, e.g. sha256:abc...
+          required: true
+          schema:
+            type: string
+        - name: platform
+          in: query
+          description: |
+            Platform the document is about, os/arch[/variant], e.g. linux/amd64. Required for a Syft SBOM, ignored for a
+            manifest
+          schema:
+            type: string
+        - name: label
+          in: query
+          description: |
+            What the publisher calls the version, e.g. 1.26.23. Read from an SPDX or CycloneDX SBOM when missing and not
+            known yet, ignored for a provenance
+          schema:
+            type: string
+        - name: artifactKind
+          in: query
+          description: Kind of the artifact, read from the document when missing, ignored for a provenance
+          schema:
+            $ref: '#/components/schemas/ArtifactKind'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoredDocument'
+  /v1alpha1/catalog/documents/missing:
+    post:
+      operationId: postMissingCatalogDocuments
+      summary: List the missing documents
+      description: |
+        Tells which documents of the given images aren't stored yet, to skip collecting the others. An SBOM or a provenance
+        is missing per digest and platform and listed for the first artifactRef given, a manifest is missing until it's
+        sent for every repository and tag.
+      tags:
+        - catalog
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissingDocumentsQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissingCatalogDocuments'
+  /v1alpha1/catalog/changes:
+    post:
+      operationId: postCatalogChanges
+      summary: Add catalog entries
+      description: |
+        Adds or updates the entries in the order of the lists, all of them or none. An entry can refer to the ones before
+        it and to the ones already in the catalog. A missing field leaves the stored value as it is, nothing is deleted.
+        At most 1000 entries, including the nested ones.
+      tags:
+        - catalog
+      parameters:
+        - $ref: '#/components/parameters/organization'
+        - $ref: '#/components/parameters/resourceWorkspace'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogChanges'
+      responses:
+        '204':
+          description: OK
+components:
+  securitySchemes:
+    accessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    organization:
+      name: Entigo-Org
+      in: header
+      description: Organization name
+      required: true
+      schema:
+        type: string
+    resourceWorkspace:
+      name: Entigo-Workspace
+      in: header
+      description: Resource workspace name
+      required: true
+      schema:
+        type: string
+  schemas:
+    StoredDocument:
+      type: object
+      required:
+        - documentId
+        - kind
+        - format
+        - created
+      properties:
+        documentId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - sbom
+            - manifest
+            - provenance
+        format:
+          type: string
+          description: Media type read from the content
+        created:
+          type: boolean
+          description: False when the same document was already stored
+    MissingDocumentsQuery:
+      type: object
+      required:
+        - images
+      properties:
+        images:
+          type: array
+          description: At most 5000
+          items:
+            $ref: '#/components/schemas/CatalogImage'
+        sbomFormat:
+          type: string
+          description: Only an SBOM of the format counts as stored, any does when missing
+          enum:
+            - syft
+            - spdx
+            - cyclonedx
+    CatalogImage:
+      type: object
+      required:
+        - digest
+        - artifactRef
+      properties:
+        digest:
+          type: string
+          description: Index or manifest digest, as given with the documents
+        platform:
+          type: string
+          description: os/arch[/variant], as given with the documents. Missing when they're sent without one and for a manifest
+        artifactRef:
+          type: string
+          description: Repository that has the image, with the tag if it has one and without a digest
+    MissingCatalogDocuments:
+      type: object
+      required:
+        - missingSboms
+        - missingManifests
+        - missingProvenance
+      properties:
+        missingSboms:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogImage'
+        missingManifests:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogImage'
+        missingProvenance:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogImage'
+    CatalogChanges:
+      type: object
+      properties:
+        registries:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogRegistry'
+        artifacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogArtifact'
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogVersion'
+        repositories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogRepository'
+        relations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogRelation'
+    CatalogRegistry:
+      type: object
+      required:
+        - host
+      properties:
+        host:
+          type: string
+          description: Host with the port if it has one, e.g. docker.io
+        pathPrefix:
+          type: string
+          description: Path below the host the registry covers, the whole host when missing
+        hostNames:
+          type: array
+          description: |
+            Other names of the host, e.g. index.docker.io. Refused with 409 when the name belongs to another host or is
+            already in use as a registry or in the name of an artifact
+          items:
+            type: string
+    CatalogArtifact:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: Identifies the artifact, by convention the host and path of its main repository
+        kind:
+          $ref: '#/components/schemas/ArtifactKind'
+    ArtifactKind:
+      type: string
+      enum:
+        - image
+        - chart
+        - bundle
+        - package
+    CatalogVersion:
+      type: object
+      description: |
+        Version of an artifact by digest, or by label while the digest isn't known. Refused with 409 when the digest is a
+        version of another artifact.
+      required:
+        - artifact
+      properties:
+        artifact:
+          type: string
+          description: Artifact name, added when it's new
+        digest:
+          type: string
+          description: Index or manifest digest, required without a label
+        label:
+          type: string
+          description: What the publisher calls the version, e.g. 1.26.23, required without a digest
+        mediaType:
+          type: string
+          description: Only with a digest. A known value is not replaced
+        platform:
+          type: string
+          description: os/arch[/variant], missing for an index. Only with a digest. A known value is not replaced
+        manifests:
+          type: array
+          description: Manifests the version lists as an index. Only with a digest
+          items:
+            $ref: '#/components/schemas/CatalogManifest'
+    CatalogManifest:
+      type: object
+      required:
+        - digest
+      properties:
+        digest:
+          type: string
+        mediaType:
+          type: string
+        platform:
+          type: string
+          description: os/arch[/variant]
+    CatalogRepository:
+      type: object
+      required:
+        - repository
+      properties:
+        repository:
+          type: string
+          description: Host and path, e.g. ghcr.io/acme/web
+        artifact:
+          type: string
+          description: Name of the artifact its new digests belong to, added when it's new
+        digests:
+          type: array
+          description: Digests the repository holds, each must be a version or a manifest a version lists
+          items:
+            $ref: '#/components/schemas/CatalogHeldDigest'
+        tags:
+          type: array
+          description: |
+            Tags with the digest they point at, each must be a version. The repository also holds the
+            digest, again if it was removed
+          items:
+            $ref: '#/components/schemas/CatalogTag'
+    CatalogHeldDigest:
+      type: object
+      required:
+        - digest
+      properties:
+        digest:
+          type: string
+        pushedAt:
+          type: string
+          format: date-time
+          description: A push after removedAt makes the digest held again
+        removedAt:
+          type: string
+          format: date-time
+          description: When the digest was removed from the repository
+    CatalogTag:
+      type: object
+      required:
+        - name
+        - digest
+      properties:
+        name:
+          type: string
+        digest:
+          type: string
+    CatalogRelation:
+      type: object
+      description: |
+        What a version consists of. The other end doesn't have to be in the catalog. The version must be, by digest or by
+        a label only one version of the artifact has.
+      required:
+        - artifact
+        - kind
+        - toName
+        - evidence
+        - documentId
+      properties:
+        artifact:
+          type: string
+          description: Artifact name
+        digest:
+          type: string
+          description: Version digest, required without a label
+        label:
+          type: string
+          description: Version label, required without a digest
+        kind:
+          type: string
+          enum:
+            - contains
+            - built_on
+        toName:
+          type: string
+          description: Name of the other artifact, its host and path when it has an address
+        toDigest:
+          type: string
+        toLabel:
+          type: string
+          description: Version or tag of the other artifact
+        evidence:
+          type: string
+          description: Declared by the publisher or scanned from the content
+          enum:
+            - declared
+            - scanned
+        documentId:
+          type: string
+          format: uuid
+          description: Stored document that tells the relation
