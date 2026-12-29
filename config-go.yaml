@@ -14,8 +14,10 @@ packageVersion: "0.0.1"
 snapshot: true
 
 gitUserId: entigolabs
-gitRepoId: developer_portal_cli_sdk
+gitRepoId: flow-api
 
 additionalProperties:
+  isGoSubmodule: true
+  enumClassPrefix: true
   useOneOfDiscriminatorLookup: true
   disallowAdditionalPropertiesIfNotPresent: false
