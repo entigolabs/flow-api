@@ -9,6 +9,10 @@ globalProperties:
   apiTests: false
   modelTests: false
 
+typeMappings:
+  binary: io.Reader
+  file: io.Reader
+
 packageName: "flowapi"
 packageVersion: "0.0.1"
 snapshot: true

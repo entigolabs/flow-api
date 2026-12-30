@@ -20,8 +20,7 @@ paths:
 
         Adds the version to the catalog under the repository of artifactRef, except for a provenance. The images and
         charts an SPDX or CycloneDX SBOM names become relations of the version. A document with the same content is
-        stored once, sending it again changes nothing. Request body may be gzip compressed, indicated by the
-        Content-Encoding header.
+        stored once, sending it again changes nothing. The body is the JSON document itself, stored unchanged.
       tags:
         - catalog
       parameters:
@@ -60,12 +59,20 @@ paths:
           description: Kind of the artifact, read from the document when missing, ignored for a provenance
           schema:
             $ref: '#/components/schemas/ArtifactKind'
+        - name: Content-Encoding
+          in: header
+          description: Set when the body is gzip compressed. The client doesn't compress it
+          schema:
+            type: string
+            enum:
+              - gzip
       requestBody:
         required: true
         content:
-          application/json:
+          application/octet-stream:
             schema:
-              type: object
+              type: string
+              format: binary
       responses:
         '200':
           description: OK
@@ -366,8 +373,8 @@ components:
     CatalogRelation:
       type: object
       description: |
-        What a version consists of. The other end doesn't have to be in the catalog. The version must be, by digest or by
-        a label only one version of the artifact has.
+        What a version consists of. The other end doesn't have to be in the catalog, the relation is connected to it once
+        it is. The version must be, by digest or by a label only one version of the artifact has.
       required:
         - artifact
         - kind
